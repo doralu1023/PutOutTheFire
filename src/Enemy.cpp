@@ -1,62 +1,75 @@
 #include "Enemy.h"
-#include "Exceptions.h"
 
 // ---------- Enemy ----------
 
 void Enemy::attack(Character& target) {
-    // 題目原本的空實作；實際邏輯在 Commenter::attack()
-    (void)target;
+    (void)target;   // 題目原本的空實作；實際邏輯在 Commenter::attack()
 }
 
 // ---------- Commenter ----------
 
-Commenter::Commenter(const Comment& c, int flame)
-  : Enemy("網友 " + c.getId(), flame), comment(c) {}
+Commenter::Commenter(const Question& q, int flame)
+  : Enemy(q.getType(), flame), question(q) {}
 
 void Commenter::attack(Character& target) {
-    // TODO（朵拉）：留言對小編造成壓力，例如 target.changeHealth(-5)
+    // TODO（朵拉）：顯示貼文與留言，依難度降低小編精神力，例如 target.changeHealth(-5 * difficulty)
     (void)target;
 }
 
 // ---------- 四種網友 ----------
-// TODO（朵拉）：每種網友依「回應」回傳不同的 StatDelta，數值等蒂芬妮測試後再調
+// 分數表（莉莉，架構文件）：
+// | 網友   | 按讚 | 道歉 | 忽略 | 答題正確 | 答題錯誤 |
+// | Fan    |  +1  |  -1  |   0  |    +2    |    -1    |
+// | Troll  |  -2  |   0  |  +2  |    +2    |    -1    |
+// | Memer  |  +2  |  -2  |  -1  |    +2    |    -1    |
+// | Flamer |  -1  |  +3  |  -1  |    +2    |    -1    |
+// 答題的分數在 Question::CORRECT / WRONG，evaluate() 只處理按讚／道歉／忽略。
+// 表上的數字是形象分；粉絲、士氣要不要跟著變，由朵拉決定。
 
-Fan::Fan(const Comment& c) : Commenter(c, 10) {}
+Fan::Fan(const Question& q) : Commenter(q, 20) {}
 
-StatDelta Fan::evaluate(Action a) const {
-    (void)a;
-    return StatDelta{};
+StatDelta Fan::evaluate(int action) const {
+    // TODO（朵拉）：按讚 +1、道歉 -1、忽略 0
+    (void)action;
+    return StatDelta();
 }
 
-Troll::Troll(const Comment& c) : Commenter(c, 40) {}
+Troll::Troll(const Question& q) : Commenter(q, 50) {}
 
-StatDelta Troll::evaluate(Action a) const {
-    (void)a;
-    return StatDelta{};
+StatDelta Troll::evaluate(int action) const {
+    // TODO（朵拉）：按讚 -2、道歉 0、忽略 +2
+    (void)action;
+    return StatDelta();
 }
 
-Memer::Memer(const Comment& c) : Commenter(c, 20) {}
+Memer::Memer(const Question& q) : Commenter(q, 30) {}
 
-StatDelta Memer::evaluate(Action a) const {
-    (void)a;
-    return StatDelta{};
+StatDelta Memer::evaluate(int action) const {
+    // TODO（朵拉）：按讚 +2、道歉 -2、忽略 -1
+    (void)action;
+    return StatDelta();
 }
 
-Flamer::Flamer(const Comment& c) : Commenter(c, 80) {}
+Flamer::Flamer(const Question& q) : Commenter(q, 80) {}
 
-StatDelta Flamer::evaluate(Action a) const {
-    (void)a;
-    return StatDelta{};
+StatDelta Flamer::evaluate(int action) const {
+    // TODO（朵拉）：按讚 -1、道歉 +3、忽略 -1
+    (void)action;
+    return StatDelta();
 }
 
-// ---------- 工廠函式 ----------
+// ---------- 建立網友 ----------
 
-std::unique_ptr<Commenter> createCommenter(const Comment& c) {
-    switch (c.getType()) {
-        case CommentType::Fan:    return std::make_unique<Fan>(c);
-        case CommentType::Troll:  return std::make_unique<Troll>(c);
-        case CommentType::Memer:  return std::make_unique<Memer>(c);
-        case CommentType::Flamer: return std::make_unique<Flamer>(c);
+Commenter* createCommenter(const Question& q) {
+    std::string type = q.getType();
+    if (type == "fan") {
+        return new Fan(q);
+    } else if (type == "troll") {
+        return new Troll(q);
+    } else if (type == "memer") {
+        return new Memer(q);
+    } else if (type == "flamer") {
+        return new Flamer(q);
     }
-    throw ParseError("無法建立網友：" + c.getId());
+    return nullptr;
 }

@@ -1,64 +1,71 @@
 #ifndef GAME_H
 #define GAME_H
 
-#include "Comment.h"
 #include "Company.h"
+#include "Constants.h"
+#include "DataLoader.h"
 #include "Enemy.h"
 #include "HintProvider.h"
 #include "Item.h"
 #include "Player.h"
-#include "Repository.h"
+#include "Question.h"
 
-#include <memory>
 #include <string>
-#include <vector>
 
 // 遊戲流程，沿用題目提供的 Game。
-// 必要修改：題目用 std::vector<Enemy>，存子類別會發生 object slicing（Troll 被切成 Enemy，
-// 多型失效），所以改成 std::vector<std::unique_ptr<Commenter>>。
+// 必要修改：題目用 std::vector<Enemy>，但課堂沒教 vector，而且直接存物件會讓
+// Troll 被切成 Enemy，多型失效（PD_14 的 Character c[3]; // error! Why?）。
+// 改用 PD_14 Team 範例的寫法：父類別指標陣列加計數器，用 new 建立子類別物件，
+// 在解構子裡逐一 delete。
 class Game {
 private:
-    static constexpr int kTotalDays = 5;
-    static constexpr int kCommentsPerDay = 4;
-    static constexpr int kActionPointsPerDay = 3;
-
     SocialEditor player;
-    std::vector<std::unique_ptr<Commenter>> enemies;   // 當天的網友
+
+    Commenter* commenters[MAX_COMMENTERS_PER_DAY];   // 當天的網友
+    int commenterCount;
+
     Company company;
-    Repository<Comment> commentRepo;
-    Repository<VocabCard> vocabRepo;
+
+    Question questions[MAX_QUESTIONS];               // 題庫
+    int questionCount;
+
+    VocabCard* vocab[MAX_VOCAB];                     // 用語字典
+    int vocabCount;
+
     LocalHint hintProvider;
+    DataLoader loader;
     int day;
-    const Comment* currentComment;                     // 正在處理的留言，給道具使用
+    const Question* currentQuestion;                 // 正在處理的題目，給道具使用
 
 public:
-    explicit Game(const std::string& playerName);
+    Game(const std::string& playerName);
+    ~Game();   // delete 所有網友與用語卡
 
-    // 讀取 dataDir/comments.txt 與 dataDir/vocab.txt；失敗時例外往外丟給 main
-    void loadData(const std::string& dataDir);
+    // 讀取 dataDir/comments.json 與 dataDir/vocab.txt；失敗時印出路徑並回傳 false
+    bool loadData(const std::string& dataDir);
 
     // 主選單 → 新遊戲／讀檔 → 每日流程 → 結局
     void run();
 
-    void addEnemy(std::unique_ptr<Commenter> enemy);
-    void addItem(std::unique_ptr<Item> item);
+    // 網友已滿時回傳 false，呼叫者要自己 delete
+    bool addCommenter(Commenter* c);
 
-    // 存檔／讀檔：天數、公司數值、錯題本
-    void saveGame(const std::string& path) const;
-    void loadGame(const std::string& path);
+    bool saveGame(const std::string& path) const;
+    bool loadGame(const std::string& path);
 
     // 給 Item::use() 使用
-    const Comment* getCurrentComment() const { return currentComment; }
+    const Question* getCurrentQuestion() const { return currentQuestion; }
     const HintProvider& getHintProvider() const { return hintProvider; }
-    const Repository<VocabCard>& getVocabRepo() const { return vocabRepo; }
+    VocabCard* findVocab(const std::string& term) const;   // 找不到回傳 nullptr
     SocialEditor& getPlayer() { return player; }
     Company& getCompany() { return company; }
 
 private:
     void playDay();
-    void spawnCommenters();                 // 從題庫隨機抽 kCommentsPerDay 則，呼叫 createCommenter()
+    void spawnCommenters();                 // 從題庫隨機抽 COMMENTS_PER_DAY 題，呼叫 createCommenter()
+    void clearCommenters();                 // delete 當天所有網友
     StatDelta handleComment(Commenter& c);  // 一則留言的完整互動，回傳這則造成的變化
-    Action askAction() const;               // 讀玩家輸入，錯誤時 throw InvalidInputError
+    int askAction() const;                  // 讀玩家輸入 1–4，不合法就重問
     void printDailyReport(const StatDelta& total) const;
     bool isGameOver() const;
     void showEnding() const;

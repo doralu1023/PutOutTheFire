@@ -12,16 +12,15 @@ private:
     std::string name;
 
 public:
-    explicit Item(const std::string& n) : name(n) {}
-    virtual ~Item() = default;
+    Item(const std::string& n) : name(n) {}
+    virtual ~Item() {}
 
     std::string getName() const { return name; }
 
     virtual void use(Game& game) = 0;
 };
 
-// 用語卡：查字典時翻開，顯示用語意思。
-// vocab.txt 一行格式：用語|意思
+// 用語卡：查字典時翻開，顯示用語意思。vocab.txt 一行格式：用語|意思
 class VocabCard : public Item {
 private:
     std::string term;
@@ -30,23 +29,19 @@ private:
 public:
     VocabCard(const std::string& term, const std::string& meaning);
 
-    // 給 Repository<VocabCard> 使用
-    static VocabCard fromLine(const std::string& line);
-    const std::string& getKey() const { return term; }
-
-    const std::string& getTerm() const { return term; }
-    const std::string& getMeaning() const { return meaning; }
+    std::string getTerm() const { return term; }
+    std::string getMeaning() const { return meaning; }
 
     // 印出用語與意思
-    void use(Game& game) override;
+    void use(Game& game);
 };
 
-// 提示卡：消耗品，對目前的留言呼叫 HintProvider 取得提示
+// 提示卡：消耗品，對目前的題目呼叫 HintProvider 取得提示
 class HintCard : public Item {
 public:
     HintCard();
 
-    void use(Game& game) override;
+    void use(Game& game);
 };
 
 #endif

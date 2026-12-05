@@ -5,12 +5,15 @@
 
 // 一次回應造成的數值變化。多個數值同時變動，所以用運算子多載合併。
 struct StatDelta {
-    int reputation = 0;   // 形象
-    int followers = 0;    // 粉絲
-    int morale = 0;       // 士氣
+    int reputation;   // 形象
+    int followers;    // 粉絲
+    int morale;       // 士氣
+
+    StatDelta(int r = 0, int f = 0, int m = 0);
 
     StatDelta operator+(const StatDelta& other) const;
     StatDelta& operator+=(const StatDelta& other);
+    bool operator==(const StatDelta& other) const;
 };
 
 std::ostream& operator<<(std::ostream& os, const StatDelta& d);
@@ -31,8 +34,8 @@ public:
     int getFollowers() const { return followers; }
     int getMorale() const { return morale; }
     bool isBankrupt() const { return reputation <= 0; }
-
-    friend std::ostream& operator<<(std::ostream& os, const Company& c);
 };
+
+std::ostream& operator<<(std::ostream& os, const Company& c);
 
 #endif
