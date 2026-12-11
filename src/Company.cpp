@@ -1,4 +1,5 @@
 #include "Company.h"
+#include "Constants.h"
 
 // ---------- StatDelta ----------
 
@@ -40,7 +41,9 @@ Company& Company::operator+=(const StatDelta& d) {
     reputation += d.reputation;
     followers += d.followers;
     morale += d.morale;
-    // TODO（朵拉）：決定數值要不要設上下限，例如士氣最多 100、粉絲不低於 0
+    if (followers < 0) followers = 0;
+    if (morale < 0) morale = 0;
+    if (morale > MAX_MORALE) morale = MAX_MORALE;
     return *this;
 }
 

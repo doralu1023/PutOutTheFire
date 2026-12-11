@@ -1,10 +1,12 @@
 #ifndef COMPANY_H
 #define COMPANY_H
 
-#include <ostream>
+#include <iostream>
 
 // 一次回應造成的數值變化。多個數值同時變動，所以用運算子多載合併。
-struct StatDelta {
+// 三個數值直接設成 public，讓 Company 和 Game 方便讀取。
+class StatDelta {
+public:
     int reputation;   // 形象
     int followers;    // 粉絲
     int morale;       // 士氣

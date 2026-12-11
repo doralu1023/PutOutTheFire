@@ -1,9 +1,9 @@
 #ifndef HINT_PROVIDER_H
 #define HINT_PROVIDER_H
 
-#include <string>
+#include "Question.h"
 
-class Question;
+#include <string>
 
 // 提示策略（抽象）。之後若要加 ClaudeHint（串 API），只要再繼承一個子類別。
 class HintProvider {

@@ -7,21 +7,86 @@
 #include <fstream>
 #include <iostream>
 
+std::string DataLoader::trim(const std::string& s) const {
+    int begin = 0;
+    int end = s.size() - 1;
+    while (begin <= end && (s[begin] == ' ' || s[begin] == '\t' || s[begin] == '\r')) {
+        begin++;
+    }
+    while (end >= begin && (s[end] == ' ' || s[end] == '\t' || s[end] == '\r')) {
+        end--;
+    }
+    return s.substr(begin, end - begin + 1);
+}
+
+void DataLoader::setField(Question& q, const std::string& key, const std::string& value) const {
+    if (key == "id") q.setId(stoi(value));
+    else if (key == "difficulty") q.setDifficulty(stoi(value));
+    else if (key == "answer") q.setAnswer(stoi(value));
+    else if (key == "type") q.setType(value);
+    else if (key == "keyword") q.setKeyword(value);
+    else if (key == "question") q.setQuestion(value);
+    else if (key == "option1") q.setOption(1, value);
+    else if (key == "option2") q.setOption(2, value);
+    else if (key == "option3") q.setOption(3, value);
+    else if (key == "option4") q.setOption(4, value);
+    else if (key == "post_text") q.setPostText(value);
+    else if (key == "post_zh") q.setPostZh(value);
+    else if (key == "comment_text") q.setCommentText(value);
+    else if (key == "comment_zh") q.setCommentZh(value);
+    else if (key == "hint") q.setHint(value);
+    else if (key == "explain") q.setExplain(value);
+    else if (key == "correctReact") q.setCorrectReact(value);
+    else if (key == "wrongAttack") q.setWrongAttack(value);
+    // 其他 key（post_id、note）目前用不到，直接略過
+}
+
 int DataLoader::loadQuestions(const std::string& path, Question questions[], int maxCount) {
     std::ifstream fin(path);
     if (!fin) {
         return -1;
     }
-    // TODO（莉莉）：手寫簡單的 json 解析，不用外部函式庫。建議做法：
-    // 1. 用 getline 一行一行讀，假設每個 "key": value 各佔一行
-    // 2. 讀到 "{" 開始一筆新題目，讀到 "}" 這筆結束、count++
-    // 3. 用 find(':') 切出 key 和 value，去掉前後的空白、引號和行尾逗號
-    // 4. 依 key 呼叫對應的 setter，數字用 stoi 轉換
-    //    （例如 "option1" → questions[count].setOption(1, value)）
-    // 5. count 到 maxCount 就停止
-    (void)questions;
-    (void)maxCount;
+    // 簡單的 json 解析，假設：每個 "key": value 各佔一行、字串裡沒有 \" 跳脫字元
     int count = 0;
+    bool inObject = false;
+    std::string line;
+    while (count < maxCount && std::getline(fin, line)) {
+        line = trim(line);
+        if (line == "{") {
+            questions[count] = Question();
+            inObject = true;
+            continue;
+        }
+        if (line == "}" || line == "},") {
+            if (inObject) {
+                count++;
+            }
+            inObject = false;
+            continue;
+        }
+        if (!inObject || line == "" || line[0] != '"') {
+            continue;
+        }
+        // key 在第一對引號裡
+        size_t keyEnd = line.find('"', 1);
+        if (keyEnd == std::string::npos) {
+            continue;
+        }
+        std::string key = line.substr(1, keyEnd - 1);
+        size_t colon = line.find(':', keyEnd);
+        if (colon == std::string::npos) {
+            continue;
+        }
+        std::string value = trim(line.substr(colon + 1));
+        // 去掉行尾逗號與前後引號
+        if (value != "" && value[value.size() - 1] == ',') {
+            value = trim(value.substr(0, value.size() - 1));
+        }
+        if (value.size() >= 2 && value[0] == '"' && value[value.size() - 1] == '"') {
+            value = value.substr(1, value.size() - 2);
+        }
+        setField(questions[count], key, value);
+    }
     return count;
 }
 
@@ -41,7 +106,7 @@ int DataLoader::loadVocab(const std::string& path, VocabCard* cards[], int maxCo
         if (line == "" || line[0] == '#') {
             continue;
         }
-        std::size_t bar = line.find('|');
+        size_t bar = line.find('|');
         if (bar == std::string::npos) {
             continue;
         }

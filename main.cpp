@@ -11,8 +11,17 @@ int main() {
         name = "小編";
     }
 
+    // 選題庫語言：日文在 data/，德文在 data/de/
+    std::cout << "選擇留言語言：1. 日文  2. 德文\n> ";
+    std::string lang;
+    std::getline(std::cin, lang);
+    std::string dataDir = "data";
+    if (lang == "2") {
+        dataDir = "data/de";
+    }
+
     Game game(name);
-    if (!game.loadData("data")) {
+    if (!game.loadData(dataDir)) {
         std::cout << "請確認是在專案根目錄執行（data/ 資料夾要在旁邊）。\n";
         return 1;
     }

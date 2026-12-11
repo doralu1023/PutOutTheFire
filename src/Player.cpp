@@ -30,8 +30,8 @@ SocialEditor::~SocialEditor() {
 }
 
 void SocialEditor::attack(Character& target) {
-    // TODO（朵拉）：依 action 調整網友的炎上值，例如回應正確 target.changeHealth(-30)
-    (void)target;
+    // 試玩版：回應得當，留言串的炎上值直接歸零
+    target.changeHealth(-target.getHealth());
 }
 
 bool SocialEditor::spendActionPoints(int cost) {

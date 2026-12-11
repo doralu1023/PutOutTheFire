@@ -7,7 +7,10 @@
 
 #include <string>
 
-class Item;
+#include "Item.h"
+
+// Game.h 會 include Player.h，這裡不能反過來 include Game.h（會互相 include）。
+// 只用到 Game& 參考，所以先宣告「有 Game 這個類別」就夠了。
 class Game;
 
 // 玩家，沿用題目提供的 Player。
@@ -19,7 +22,7 @@ protected:
 
 public:
     Player(const std::string& n)
-      : Character(n, 100), level(0), experience(0) {}
+      : Character(n, START_HEALTH), level(0), experience(0) {}
 
     int getLevel() const { return level; }
     int getExperience() const { return experience; }

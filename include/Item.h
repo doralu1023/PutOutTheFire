@@ -3,6 +3,8 @@
 
 #include <string>
 
+// Game.h 會 include Item.h，這裡不能反過來 include Game.h（會互相 include）。
+// use() 只用到 Game& 參考，所以先宣告「有 Game 這個類別」就夠了。
 class Game;
 
 // 所有可以取得、使用的物品。沿用題目提供的 Item。

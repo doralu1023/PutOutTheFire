@@ -67,4 +67,7 @@ public:
 // 回傳的物件由呼叫者負責 delete。
 Commenter* createCommenter(const Question& q);
 
+// 形象分換算成三個數值的變化（試玩版的規則）
+StatDelta makeDelta(int reputation);
+
 #endif

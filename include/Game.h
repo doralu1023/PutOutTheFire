@@ -35,6 +35,8 @@ private:
     LocalHint hintProvider;
     DataLoader loader;
     int day;
+    std::string country;        // 公司在哪個國家，依題庫語言決定（"日本" / "德國"）
+    std::string praise;         // 神小編結局時網友的稱讚，用題庫的語言
     const Question* currentQuestion;                 // 正在處理的題目，給道具使用
 
 public:
@@ -65,10 +67,15 @@ private:
     void spawnCommenters();                 // 從題庫隨機抽 COMMENTS_PER_DAY 題，呼叫 createCommenter()
     void clearCommenters();                 // delete 當天所有網友
     StatDelta handleComment(Commenter& c);  // 一則留言的完整互動，回傳這則造成的變化
-    int askAction() const;                  // 讀玩家輸入 1–4，不合法就重問
+    int askNumber(int min, int max) const;  // 讀 min–max 的整數，不合法就重問
+    StatDelta replyQuestion(const Question& q);   // 回覆：答題
+    void lookUpVocab(const Question& q);    // 查字典（花 1 點）
+    void chooseItem();                      // 用道具
+    const Question* findQuestion(int id) const;
     void printDailyReport(const StatDelta& total) const;
     bool isGameOver() const;
     void showEnding() const;
+    void reviewNotebook() const;            // 結局後複習錯題
 };
 
 #endif

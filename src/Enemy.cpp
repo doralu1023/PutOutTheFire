@@ -1,4 +1,14 @@
 #include "Enemy.h"
+#include "Constants.h"
+
+#include <iostream>
+
+// 試玩版：形象照分數表，粉絲和士氣依比例跟著變
+StatDelta makeDelta(int reputation) {
+    return StatDelta(reputation,
+                     reputation * FOLLOWERS_PER_REPUTATION,
+                     reputation * MORALE_PER_REPUTATION);
+}
 
 // ---------- Enemy ----------
 
@@ -12,8 +22,10 @@ Commenter::Commenter(const Question& q, int flame)
   : Enemy(q.getType(), flame), question(q) {}
 
 void Commenter::attack(Character& target) {
-    // TODO（朵拉）：顯示貼文與留言，依難度降低小編精神力，例如 target.changeHealth(-5 * difficulty)
-    (void)target;
+    std::cout << "\n📢 官方貼文：" << question.getPostText() << '\n';
+    std::cout << "💬 網友留言：" << question.getCommentText() << '\n';
+    // 留言讓小編壓力變大，難度越高越累
+    target.changeHealth(-STRESS_PER_DIFFICULTY * question.getDifficulty());
 }
 
 // ---------- 四種網友 ----------
@@ -29,33 +41,33 @@ void Commenter::attack(Character& target) {
 Fan::Fan(const Question& q) : Commenter(q, 20) {}
 
 StatDelta Fan::evaluate(int action) const {
-    // TODO（朵拉）：按讚 +1、道歉 -1、忽略 0
-    (void)action;
-    return StatDelta();
+    if (action == ACTION_LIKE) return makeDelta(1);
+    if (action == ACTION_APOLOGIZE) return makeDelta(-1);
+    return makeDelta(0);   // 忽略
 }
 
 Troll::Troll(const Question& q) : Commenter(q, 50) {}
 
 StatDelta Troll::evaluate(int action) const {
-    // TODO（朵拉）：按讚 -2、道歉 0、忽略 +2
-    (void)action;
-    return StatDelta();
+    if (action == ACTION_LIKE) return makeDelta(-2);
+    if (action == ACTION_APOLOGIZE) return makeDelta(0);
+    return makeDelta(2);
 }
 
 Memer::Memer(const Question& q) : Commenter(q, 30) {}
 
 StatDelta Memer::evaluate(int action) const {
-    // TODO（朵拉）：按讚 +2、道歉 -2、忽略 -1
-    (void)action;
-    return StatDelta();
+    if (action == ACTION_LIKE) return makeDelta(2);
+    if (action == ACTION_APOLOGIZE) return makeDelta(-2);
+    return makeDelta(-1);
 }
 
 Flamer::Flamer(const Question& q) : Commenter(q, 80) {}
 
 StatDelta Flamer::evaluate(int action) const {
-    // TODO（朵拉）：按讚 -1、道歉 +3、忽略 -1
-    (void)action;
-    return StatDelta();
+    if (action == ACTION_LIKE) return makeDelta(-1);
+    if (action == ACTION_APOLOGIZE) return makeDelta(3);
+    return makeDelta(-1);
 }
 
 // ---------- 建立網友 ----------
