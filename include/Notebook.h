@@ -1,24 +1,24 @@
 #ifndef NOTEBOOK_H
 #define NOTEBOOK_H
 
-#include <ostream>
-#include <string>
-#include <vector>
+#include "Constants.h"
 
-// 錯題本：記下答錯的關鍵用語，可以複習，也會寫進存檔。
+// 錯題本：只記答錯題目的 id，複習時再用 id 回題庫找。
 class Notebook {
 private:
-    std::vector<std::string> terms;
+    int questionIds[MAX_NOTES];
+    int count;
 
 public:
-    // 已經記過的用語不重複加入
-    void add(const std::string& term);
-    bool contains(const std::string& term) const;
+    Notebook();
 
-    bool empty() const { return terms.empty(); }
-    const std::vector<std::string>& getTerms() const { return terms; }
+    // 已經記過的不重複加入；滿了回傳 false
+    bool add(int questionId);
+    bool contains(int questionId) const;
 
-    void print(std::ostream& os) const;
+    int getCount() const { return count; }
+    // index 是 0 到 getCount()-1
+    int getId(int index) const;
 };
 
 #endif

@@ -1,88 +1,345 @@
 #include "Game.h"
-#include "Exceptions.h"
 
+#include <cstdlib>
+#include <ctime>
 #include <iostream>
 
 Game::Game(const std::string& playerName)
-  : player(playerName), company(), day(1), currentComment(nullptr) {}
+  : player(playerName), commenterCount(0), company(), questionCount(0),
+    vocabCount(0), day(1), country("日本"),
+    praise("この中の人、有能すぎる"), currentQuestion(nullptr) {
+    for (int i = 0; i < MAX_COMMENTERS_PER_DAY; i++) {
+        commenters[i] = nullptr;
+    }
+    for (int i = 0; i < MAX_VOCAB; i++) {
+        vocab[i] = nullptr;
+    }
+    srand(time(nullptr));
+}
 
-void Game::loadData(const std::string& dataDir) {
-    commentRepo.loadFromFile(dataDir + "/comments.txt");
-    vocabRepo.loadFromFile(dataDir + "/vocab.txt");
+Game::~Game() {
+    clearCommenters();
+    for (int i = 0; i < vocabCount; i++) {
+        delete vocab[i];
+        vocab[i] = nullptr;
+    }
+}
+
+bool Game::loadData(const std::string& dataDir) {
+    // 德文題庫放在 data/de，公司就設定在德國
+    if (dataDir.size() >= 2 && dataDir.substr(dataDir.size() - 2) == "de") {
+        country = "德國";
+        praise = "Der Admin ist ein Ehrenmann!";
+    } else {
+        country = "日本";
+        praise = "この中の人、有能すぎる";
+    }
+    std::string questionPath = dataDir + "/comments.json";
+    std::string vocabPath = dataDir + "/vocab.txt";
+
+    questionCount = loader.loadQuestions(questionPath, questions, MAX_QUESTIONS);
+    if (questionCount < 0) {
+        std::cout << "讀不到題庫：" << questionPath << '\n';
+        questionCount = 0;
+        return false;
+    }
+    vocabCount = loader.loadVocab(vocabPath, vocab, MAX_VOCAB);
+    if (vocabCount < 0) {
+        std::cout << "讀不到用語字典：" << vocabPath << '\n';
+        vocabCount = 0;
+        return false;
+    }
+    std::cout << "讀入 " << questionCount << " 題、" << vocabCount << " 個用語。\n";
+    return true;
 }
 
 void Game::run() {
-    // TODO（朵拉）：
-    // 1. 主選單：新遊戲／讀檔（讀檔失敗就 catch，改開新遊戲）
-    // 2. while (!isGameOver()) { playDay(); ++day; }
-    // 3. showEnding()
-    std::cout << "PutOutTheFire 骨架已就緒，遊戲流程尚未實作。\n";
+    const std::string savePath = "data/save.txt";
+
+    std::cout << "\n🔥 社群小編炎上危機 🔥\n";
+    std::cout << "你是" << country << "公司的社群小編，要撐過 " << TOTAL_DAYS << " 天的網友留言。\n";
+    std::cout << "形象歸零公司就倒閉，精神力歸零你就會崩潰離職。\n\n";
+    std::cout << "1. 新遊戲\n2. 讀取存檔\n";
+    int choice = askNumber(1, 2);
+    if (choice == 2) {
+        if (loadGame(savePath)) {
+            std::cout << "讀檔成功，從第 " << day << " 天繼續。\n";
+        } else {
+            std::cout << "找不到存檔，改開新遊戲。\n";
+            day = 1;
+            company = Company(START_REPUTATION, START_FOLLOWERS, START_MORALE);
+        }
+    } else {
+        company = Company(START_REPUTATION, START_FOLLOWERS, START_MORALE);
+    }
+
+    // 開局送提示卡
+    for (int i = 0; i < START_HINT_CARDS; i++) {
+        player.addItem(new HintCard());
+    }
+
+    while (!isGameOver()) {
+        playDay();
+        day++;
+        if (!isGameOver() && saveGame(savePath)) {
+            std::cout << "（已自動存檔）\n";
+        }
+    }
+    showEnding();
+    reviewNotebook();
 }
 
-void Game::addEnemy(std::unique_ptr<Commenter> enemy) {
-    enemies.push_back(std::move(enemy));
+bool Game::addCommenter(Commenter* c) {
+    if (c == nullptr || commenterCount >= MAX_COMMENTERS_PER_DAY) {
+        return false;
+    }
+    commenters[commenterCount] = c;
+    commenterCount++;
+    return true;
 }
 
-void Game::addItem(std::unique_ptr<Item> item) {
-    player.addItem(std::move(item));
+bool Game::saveGame(const std::string& path) const {
+    return loader.saveGame(path, day, company, player.getNotebook());
 }
 
-void Game::saveGame(const std::string& path) const {
-    // TODO（莉莉）：寫入 day、公司三個數值、錯題本；開檔失敗 throw FileOpenError
-    (void)path;
+bool Game::loadGame(const std::string& path) {
+    return loader.loadGame(path, day, company, player.getNotebook());
 }
 
-void Game::loadGame(const std::string& path) {
-    // TODO（莉莉）：讀回 saveGame() 寫的格式；開檔失敗 throw FileOpenError，格式錯誤 throw ParseError
-    (void)path;
+VocabCard* Game::findVocab(const std::string& term) const {
+    for (int i = 0; i < vocabCount; i++) {
+        if (vocab[i]->getTerm() == term) {
+            return vocab[i];
+        }
+    }
+    return nullptr;
 }
 
 void Game::playDay() {
-    // TODO（朵拉）：
-    // player.resetActionPoints(kActionPointsPerDay);
-    // spawnCommenters();
-    // StatDelta total;
-    // for (auto& c : enemies) total += handleComment(*c);
-    // printDailyReport(total);
+    std::cout << "\n==================== 第 " << day << " 天 ====================\n";
+    player.resetActionPoints(ACTION_POINTS_PER_DAY);
+    spawnCommenters();
+    StatDelta total;
+    for (int i = 0; i < commenterCount && !isGameOver(); i++) {
+        std::cout << "\n---------- 第 " << (i + 1) << " / " << commenterCount << " 則留言 ----------";
+        total += handleComment(*commenters[i]);
+    }
+    printDailyReport(total);
+    clearCommenters();
 }
 
 void Game::spawnCommenters() {
-    // TODO（朵拉）：清空 enemies，從 commentRepo.getAll() 隨機抽 kCommentsPerDay 則，
-    //              每則 addEnemy(createCommenter(comment))
+    clearCommenters();
+    if (questionCount == 0) {
+        return;
+    }
+    // 題目夠多時，同一天不重複出題
+    bool noRepeat = questionCount >= COMMENTS_PER_DAY;
+    int used[COMMENTS_PER_DAY];
+    while (commenterCount < COMMENTS_PER_DAY) {
+        int k = rand() % questionCount;
+        bool repeated = false;
+        for (int i = 0; i < commenterCount; i++) {
+            if (used[i] == k) {
+                repeated = true;
+            }
+        }
+        if (noRepeat && repeated) {
+            continue;
+        }
+        Commenter* c = createCommenter(questions[k]);
+        if (c == nullptr) {
+            std::cout << "（第 " << questions[k].getId() << " 題的 type 不認得，略過）\n";
+            if (!noRepeat) {
+                return;
+            }
+            continue;
+        }
+        used[commenterCount] = k;
+        addCommenter(c);
+    }
+}
+
+void Game::clearCommenters() {
+    for (int i = 0; i < commenterCount; i++) {
+        delete commenters[i];
+        commenters[i] = nullptr;
+    }
+    commenterCount = 0;
 }
 
 StatDelta Game::handleComment(Commenter& c) {
-    // TODO（朵拉）：
-    // currentComment = &c.getComment();
-    // c.attack(player);                     // 留言造成壓力
-    // 顯示選單：查字典（1 點）／用道具／回應
-    // Action a = askAction();                // catch InvalidInputError 後重問
-    // player.setAction(a);
-    // StatDelta d = c.evaluate(a);           // 多型：不用判斷是哪種網友
-    // company += d;
-    // player.attack(c);
-    // if (!c.isCorrect(a)) player.getNotebook().add(c.getComment().getKeyword());
-    // currentComment = nullptr;
-    // return d;
-    (void)c;
-    return StatDelta{};
+    const Question& q = c.getQuestion();
+    currentQuestion = &q;
+    c.attack(player);   // 多型：呼叫 Commenter::attack，顯示留言、降低精神力
+
+    int action = 0;
+    while (action == 0) {
+        std::cout << "\n精神力 " << player.getHealth()
+                  << "｜時間點數 " << player.getActionPoints()
+                  << "｜道具 " << player.getItemCount() << " 個\n";
+        std::cout << "1. 按讚  2. 回覆（答題）  3. 忽略  4. 道歉  5. 查字典（1 點）  6. 用道具\n";
+        int choice = askNumber(1, 6);
+        if (choice == 5) {
+            lookUpVocab(q);
+        } else if (choice == 6) {
+            chooseItem();
+        } else {
+            action = choice;
+        }
+    }
+    player.setAction(action);
+    std::cout << "\n你選擇：" << actionName(action) << '\n';
+
+    StatDelta d;
+    if (action == ACTION_REPLY) {
+        d = replyQuestion(q);
+    } else {
+        d = c.evaluate(action);   // 多型：不用判斷是哪種網友
+        std::cout << "留言翻譯：" << q.getCommentZh() << '\n';
+        std::cout << "這位網友是：" << c.getName() << '\n';
+        if (d.reputation < 0) {
+            player.getNotebook().add(q.getId());
+        }
+    }
+
+    if (d.reputation > 0) {
+        player.attack(c);
+        std::cout << "✅ 處理得當，留言串平息了。\n";
+    } else if (d.reputation < 0) {
+        std::cout << "❌ 留言串開始延燒……\n";
+    } else {
+        std::cout << "😶 沒什麼影響。\n";
+    }
+    std::cout << "變化：" << d << '\n';
+    company += d;
+    currentQuestion = nullptr;
+    return d;
 }
 
-Action Game::askAction() const {
-    // TODO（朵拉）：讀 1–4，其他 throw InvalidInputError
-    return Action::Ignore;
+StatDelta Game::replyQuestion(const Question& q) {
+    std::cout << "\n❓ " << q.getQuestion() << '\n';
+    for (int i = 1; i <= 4; i++) {
+        std::cout << i << ". " << q.getOption(i) << '\n';
+    }
+    int choice = askNumber(1, 4);
+    StatDelta d;
+    if (q.checkAnswer(choice)) {
+        std::cout << "答對了！\n" << q.getCorrectReact() << '\n';
+        d = makeDelta(Question::CORRECT);
+        player.changeHealth(CORRECT_HEAL);   // 答對比較有成就感，回一點精神力
+    } else {
+        std::cout << "答錯了，正確答案是 " << q.getAnswer() << ". " << q.getOption(q.getAnswer()) << '\n';
+        std::cout << q.getWrongAttack() << '\n';
+        d = makeDelta(Question::WRONG);
+        player.getNotebook().add(q.getId());
+    }
+    std::cout << "📖 " << q.getExplain() << '\n';
+    return d;
+}
+
+void Game::lookUpVocab(const Question& q) {
+    if (!player.spendActionPoints(VOCAB_COST)) {
+        std::cout << "今天的時間點數用完了。\n";
+        return;
+    }
+    VocabCard* card = findVocab(q.getKeyword());
+    if (card == nullptr) {
+        std::cout << "字典裡查不到這則留言的關鍵字。\n";
+        return;
+    }
+    card->use(*this);   // 用語卡只是翻開看，不會用掉
+}
+
+void Game::chooseItem() {
+    if (player.getItemCount() == 0) {
+        std::cout << "身上沒有道具。\n";
+        return;
+    }
+    for (int i = 0; i < player.getItemCount(); i++) {
+        std::cout << (i + 1) << ". " << player.getItem(i)->getName() << '\n';
+    }
+    std::cout << "0. 取消\n";
+    int choice = askNumber(0, player.getItemCount());
+    if (choice > 0) {
+        player.useItem(choice - 1, *this);   // 多型：呼叫各道具自己的 use()
+    }
+}
+
+int Game::askNumber(int min, int max) const {
+    std::string line;
+    while (true) {
+        std::cout << "> ";
+        // 一次讀一整行，再自己檢查是不是數字，打錯字也不會讓 cin 壞掉
+        if (!getline(std::cin, line)) {
+            std::cout << "\n輸入結束，離開遊戲。\n";
+            exit(1);
+        }
+        bool isNumber = line.size() > 0 && line.size() <= 3;
+        int n = 0;
+        for (int i = 0; i < (int)line.size(); i++) {
+            if (line[i] < '0' || line[i] > '9') {
+                isNumber = false;
+            } else {
+                n = n * 10 + (line[i] - '0');
+            }
+        }
+        if (isNumber && n >= min && n <= max) {
+            return n;
+        }
+        std::cout << "請輸入 " << min << " 到 " << max << " 的數字。\n";
+    }
+}
+
+const Question* Game::findQuestion(int id) const {
+    for (int i = 0; i < questionCount; i++) {
+        if (questions[i].getId() == id) {
+            return &questions[i];
+        }
+    }
+    return nullptr;
 }
 
 void Game::printDailyReport(const StatDelta& total) const {
-    // TODO（蒂芬妮寫文案、朵拉接上）：用 corporate 口吻輸出當天日報
-    std::cout << "第 " << day << " 天日報：" << total << '\n'
-              << "公司現況：" << company << '\n';
+    std::cout << "\n📰 第 " << day << " 天營運日報\n";
+    std::cout << "本日變化：" << total << '\n';
+    std::cout << "公司現況：" << company << '\n';
+    std::cout << "小編精神力：" << player.getHealth() << '\n';
 }
 
 bool Game::isGameOver() const {
-    return company.isBankrupt() || day > kTotalDays;
+    return company.isBankrupt() || !player.isAlive() || day > TOTAL_DAYS;
 }
 
 void Game::showEnding() const {
-    // TODO（朵拉）：形象 <= 0 → 炎上倒閉；撐過 5 天 → 依數值給不同結局
+    std::cout << "\n==================== 結局 ====================\n";
+    if (company.isBankrupt()) {
+        std::cout << "💥 炎上倒閉。公司形象歸零，社群帳號被迫關閉……\n";
+    } else if (!player.isAlive()) {
+        std::cout << "😵 小編崩潰。你的精神力耗盡，遞出了辭呈……\n";
+    } else if (company.getReputation() >= GOOD_ENDING_REPUTATION) {
+        std::cout << "🌟 神小編！網友都說「" << praise << "」。\n";
+    } else {
+        std::cout << "😮‍💨 撐過來了。雖然有點驚險，公司還在。\n";
+    }
+    std::cout << "最終數值：" << company << '\n';
+}
+
+void Game::reviewNotebook() const {
+    const Notebook& nb = player.getNotebook();
+    if (nb.getCount() == 0) {
+        std::cout << "\n錯題本是空的，太強了！\n";
+        return;
+    }
+    std::cout << "\n📒 錯題本複習（" << nb.getCount() << " 題）\n";
+    for (int i = 0; i < nb.getCount(); i++) {
+        const Question* q = findQuestion(nb.getId(i));
+        if (q == nullptr) {
+            continue;
+        }
+        std::cout << "\n・" << q->getCommentText() << '\n'
+                  << "  " << q->getCommentZh() << '\n'
+                  << "  關鍵字：" << q->getKeyword() << '\n'
+                  << "  " << q->getExplain() << '\n';
+    }
 }

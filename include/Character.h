@@ -4,7 +4,8 @@
 #include <string>
 
 // 所有角色（小編與網友）的抽象基礎類別，沿用題目提供的 Character。
-// 修改：加上 virtual destructor（透過基底指標刪除子類別時才安全）與 changeHealth()。
+// 修改：加上 virtual 解構子，透過 Character* 刪除子類別物件時才會呼叫到子類別的解構子；
+//       加上 changeHealth()。
 class Character {
 protected:
     std::string name;
@@ -14,7 +15,7 @@ public:
     Character(const std::string& n, int hp)
       : name(n), health(hp) {}
 
-    virtual ~Character() = default;
+    virtual ~Character() {}
 
     std::string getName() const { return name; }
     int getHealth() const { return health; }

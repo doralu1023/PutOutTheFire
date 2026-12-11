@@ -2,10 +2,9 @@
 #define ENEMY_H
 
 #include "Character.h"
-#include "Comment.h"
 #include "Company.h"
+#include "Question.h"
 
-#include <memory>
 #include <string>
 
 // 敵人，沿用題目提供的 Enemy。
@@ -14,57 +13,61 @@ public:
     Enemy(const std::string& n, int hp)
       : Character(n, hp) {}
 
-    void attack(Character& target) override;
+    void attack(Character& target);
 };
 
 // 網友（抽象）。health = 炎上值，小編回應正確會下降。
-// 四種網友共用留言資料，只有 evaluate() 的判定邏輯不同。
+// 四種網友共用題目資料，只有 evaluate() 的判定邏輯不同。
 class Commenter : public Enemy {
 protected:
-    Comment comment;
+    Question question;
 
 public:
-    Commenter(const Comment& c, int flame);
+    Commenter(const Question& q, int flame);
 
-    const Comment& getComment() const { return comment; }
-    bool isCorrect(Action a) const { return a == comment.getCorrectAction(); }
+    const Question& getQuestion() const { return question; }
 
     // 發出留言，對小編造成壓力（降低精神力）
-    void attack(Character& target) override;
+    void attack(Character& target);
 
-    // 判定小編的回應，回傳公司數值的變化
-    virtual StatDelta evaluate(Action a) const = 0;
+    // 判定按讚／忽略／道歉，回傳公司數值的變化。
+    // 「回覆」要答題，分數用 Question::CORRECT / WRONG，不在這裡算。
+    virtual StatDelta evaluate(int action) const = 0;
 };
 
-// 真心稱讚：按讚或回覆加分，道歉會被當成怪公司
+// 真心稱讚
 class Fan : public Commenter {
 public:
-    explicit Fan(const Comment& c);
-    StatDelta evaluate(Action a) const override;
+    Fan(const Question& q);
+    StatDelta evaluate(int action) const;
 };
 
-// 反諷酸民：當成稱讚去按讚會被截圖，扣很多分
+// 反諷酸民
 class Troll : public Commenter {
 public:
-    explicit Troll(const Comment& c);
-    StatDelta evaluate(Action a) const override;
+    Troll(const Question& q);
+    StatDelta evaluate(int action) const;
 };
 
-// 玩梗：要接得住梗，忽略沒事，道歉很尷尬
+// 玩梗
 class Memer : public Commenter {
 public:
-    explicit Memer(const Comment& c);
-    StatDelta evaluate(Action a) const override;
+    Memer(const Question& q);
+    StatDelta evaluate(int action) const;
 };
 
-// 炎上引爆者：要即時道歉，忽略會延燒
+// 炎上引爆者
 class Flamer : public Commenter {
 public:
-    explicit Flamer(const Comment& c);
-    StatDelta evaluate(Action a) const override;
+    Flamer(const Question& q);
+    StatDelta evaluate(int action) const;
 };
 
-// 依留言類型建立對應的網友物件（Game 只需要處理 Commenter*）
-std::unique_ptr<Commenter> createCommenter(const Comment& c);
+// 依題目的 type 用 new 建立對應的網友物件；type 不認得時回傳 nullptr。
+// 回傳的物件由呼叫者負責 delete。
+Commenter* createCommenter(const Question& q);
+
+// 形象分換算成三個數值的變化（試玩版的規則）
+StatDelta makeDelta(int reputation);
 
 #endif

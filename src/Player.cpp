@@ -1,6 +1,6 @@
 #include "Player.h"
-#include "Exceptions.h"
 #include "Game.h"
+#include "Item.h"
 
 // ---------- Player ----------
 
@@ -10,18 +10,28 @@ void Player::gainExperience(int amount) {
 }
 
 void Player::attack(Character& target) {
-    // 題目原本的空實作；實際邏輯在 SocialEditor::attack()
-    (void)target;
+    (void)target;   // 題目原本的空實作；實際邏輯在 SocialEditor::attack()
 }
 
 // ---------- SocialEditor ----------
 
 SocialEditor::SocialEditor(const std::string& n)
-  : Player(n), pendingAction(Action::Ignore), actionPoints(0) {}
+  : Player(n), action(ACTION_IGNORE), actionPoints(0), itemCount(0) {
+    for (int i = 0; i < MAX_ITEMS; i++) {
+        items[i] = nullptr;
+    }
+}
+
+SocialEditor::~SocialEditor() {
+    for (int i = 0; i < itemCount; i++) {
+        delete items[i];
+        items[i] = nullptr;
+    }
+}
 
 void SocialEditor::attack(Character& target) {
-    // TODO（朵拉）：依 pendingAction 調整網友的炎上值，例如回應正確 target.changeHealth(-30)
-    (void)target;
+    // 試玩版：回應得當，留言串的炎上值直接歸零
+    target.changeHealth(-target.getHealth());
 }
 
 bool SocialEditor::spendActionPoints(int cost) {
@@ -32,14 +42,33 @@ bool SocialEditor::spendActionPoints(int cost) {
     return true;
 }
 
-void SocialEditor::addItem(std::unique_ptr<Item> item) {
-    items.push_back(std::move(item));
+bool SocialEditor::addItem(Item* item) {
+    if (item == nullptr || itemCount >= MAX_ITEMS) {
+        return false;
+    }
+    items[itemCount] = item;
+    itemCount++;
+    return true;
 }
 
-void SocialEditor::useItem(std::size_t index, Game& game) {
-    if (index >= items.size()) {
-        throw InvalidInputError("沒有第 " + std::to_string(index + 1) + " 個道具");
+Item* SocialEditor::getItem(int index) const {
+    if (index < 0 || index >= itemCount) {
+        return nullptr;
     }
-    items[index]->use(game);
-    items.erase(items.begin() + static_cast<long>(index));
+    return items[index];
+}
+
+bool SocialEditor::useItem(int index, Game& game) {
+    if (index < 0 || index >= itemCount) {
+        return false;
+    }
+    items[index]->use(game);   // 多型：VocabCard / HintCard 各自的 use()
+    delete items[index];
+    // 後面的道具往前移一格
+    for (int i = index; i < itemCount - 1; i++) {
+        items[i] = items[i + 1];
+    }
+    itemCount--;
+    items[itemCount] = nullptr;
+    return true;
 }

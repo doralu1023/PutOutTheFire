@@ -4,7 +4,7 @@
 
 ## 編譯與執行
 
-需要支援 C++17 的 g++。
+需要 g++（C++11 以上）。
 
 macOS / Linux（或 Windows 有裝 make）：
 
@@ -16,7 +16,7 @@ make
 沒有 make 時：
 
 ```bash
-g++ -std=c++17 -Wall -Iinclude main.cpp src/Character.cpp src/Comment.cpp src/Company.cpp src/Enemy.cpp src/Game.cpp src/HintProvider.cpp src/Item.cpp src/Notebook.cpp src/Player.cpp -o putoutthefire
+g++ -std=c++11 -Wall -Iinclude main.cpp src/*.cpp -o putoutthefire
 ```
 
 Windows 終端機要先執行 `chcp 65001` 切成 UTF-8，日文才不會變亂碼。
@@ -27,10 +27,29 @@ Windows 終端機要先執行 `chcp 65001` 切成 UTF-8，日文才不會變亂�
 include/   各類別的 header
 src/       各類別的實作
 main.cpp   只放 main()
-data/      comments.txt（留言題庫）、vocab.txt（用語字典）
+data/      comments.json（留言題庫）、vocab.txt（用語字典）；data/de/ 是德文題庫
+docs/      architecture.html（分層架構圖）
 ```
 
 程式裡的 `TODO（名字）` 標出每個人負責的部分。
+
+## 語法範圍
+
+只用課堂（PD_01–PD_14）教過的語法：
+
+- 用固定大小的陣列加計數器，不用 `vector`
+- 子類別物件用 `new` 建立、在解構子 `delete`，不用 `unique_ptr`
+- 讀檔失敗用回傳值（`bool` / `-1`）表示，不用 `try` / `catch`
+- 不用 `template`、`enum`（回應種類用 `Constants.h` 的整數常數）
+- 讀玩家輸入用 `getline` 讀整行再自己檢查，不用 `cin.clear()`／`cin.ignore()`
+
+講義沒教、但技術上必須保留的三樣（理由見 `docs/code-walkthrough.md` 第 7 節）：virtual 解構子、header guard、前置宣告 `class Game;`。
+
+## 文件
+
+- `docs/code-walkthrough.md`：程式碼導讀與問答演練
+- `docs/report-system-design.md`：書面報告系統設計章節初稿
+- `docs/presentation-outline.md`：影片與簡報大綱
 
 ## 分工流程
 
