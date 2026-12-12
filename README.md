@@ -23,7 +23,7 @@ Windows 終端機要先執行 `chcp 65001` 切成 UTF-8，日文才不會變亂�
 
 ## 圖形介面（手機 App 風，選用）
 
-圖形介面用 C++ 圖形函式庫 raylib，超出講義範圍，所以獨立放在 `demo/` 資料夾。它直接沿用 `include/`、`src/` 的遊戲類別和 `data/` 的題庫，只多了畫面和輸入；不裝 raylib 也不影響終端機版的 `make`。
+圖形介面用 C++ 圖形函式庫 raylib，所以獨立放在 `demo/` 資料夾。它直接沿用 `include/`、`src/` 的遊戲類別和 `data/` 的題庫，只多了畫面和輸入；不裝 raylib 也不影響終端機版的 `make`。
 
 1. 安裝 raylib（只要做一次）：
    - macOS：`brew install raylib`
@@ -61,21 +61,15 @@ demo/      圖形介面（raylib）：GuiGame（共用遊戲邏輯層）、UiCom
 
 ## 語法範圍
 
-只用課堂（PD_01–PD_14）教過的語法：
-
 - 用固定大小的陣列加計數器，不用 `vector`
 - 子類別物件用 `new` 建立、在解構子 `delete`，不用 `unique_ptr`
-- 讀檔失敗用回傳值（`bool` / `-1`）表示，不用 `try` / `catch`
-- 不用 `template`、`enum`（回應種類用 `Constants.h` 的整數常數）
+- 題庫、字典有問題時丟出自訂例外 `DataError`，在 `Game::loadData()` 用 `try` / `catch` 接住並印出哪個檔、哪一行出錯（見 `include/GameException.h`）
+- 玩家輸入結束時丟出 `InputEnded`，由 `main()` 接住，不用 `exit()`，讓解構子照常釋放記憶體
+- 題數、道具數都有固定上限，用陣列就夠了，不用 `vector`、`template`
+- 不用 `enum`（回應種類用 `Constants.h` 的整數常數）
 - 讀玩家輸入用 `getline` 讀整行再自己檢查，不用 `cin.clear()`／`cin.ignore()`
 
-講義沒教、但技術上必須保留的三樣（理由見 `docs/code-walkthrough.md` 第 7 節）：virtual 解構子、header guard、前置宣告 `class Game;`。
-
-## 文件
-
-- `docs/code-walkthrough.md`：程式碼導讀與問答演練
-- `docs/report-system-design.md`：書面報告系統設計章節初稿
-- `docs/presentation-outline.md`：影片與簡報大綱
+為了完成我們的想像，用了課堂沒教的三樣技術：virtual 解構子、header guard、前置宣告 `class Game;`。
 
 ## 分工流程
 
