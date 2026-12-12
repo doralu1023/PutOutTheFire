@@ -956,7 +956,11 @@ static void drawEnding(GuiGame& g, float t) {
     for (int i = 0; i < nb.getCount(); i++) {
         const Question* q = g.findQuestion(nb.getId(i));
         if (q == nullptr) continue;
-        y += textCard(x, y, w, q->getKeyword(), B_PURPLE, q->getExplain()) + 10;
+        // 格式和終端機版 Game::reviewNotebook() 一樣
+        std::string body = "留言原文：" + q->getCommentText() + "\n"
+                         + "留言翻譯：" + q->getCommentZh() + "\n"
+                         + "說明：" + q->getExplain();
+        y += textCard(x, y, w, "關鍵字：" + q->getKeyword(), B_PURPLE, body) + 10;
     }
     if (nb.getCount() == 0) {
         DrawT("沒有錯題，太強了！", x + 6, y, 22, MUTED);
@@ -988,6 +992,7 @@ int main(int argc, char** argv) {
         "讚回略歉按讚回覆答題忽略道歉前先確認正解回應得當！延燒中…留言串沒什麼影響你選了這位是翻譯你的網友反應下一則看今日洞察"
         "已查過已提示張這則已經用過結束目前看結局開始炎上倒閉小編崩潰神小編誕生撐過來了形象歸零，帳號被迫關閉……精神力耗盡，遞出辭呈"
         "都說這個太有能雖然驚險公司還在。複習沒有太強回到主畫面用完了沒有提示卡網友_@official·變化"
+        "關鍵字留言原文翻譯說明"
         + game.getLoadError();
     LoadGameFont(ui + allText + "留言語言日本語Deutsch", 48);
     if (shot.on) DriveToScene(game, shot.scene);

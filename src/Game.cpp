@@ -14,6 +14,9 @@ Game::Game(const std::string& playerName)
     for (int i = 0; i < MAX_VOCAB; i++) {
         vocab[i] = nullptr;
     }
+    for (int i = 0; i < MAX_QUESTIONS; i++) {
+        asked[i] = false;
+    }
     srand(time(nullptr));
 }
 
@@ -133,29 +136,58 @@ void Game::spawnCommenters() {
     if (questionCount == 0) {
         return;
     }
-    // 題目夠多時，同一天不重複出題
-    bool noRepeat = questionCount >= COMMENTS_PER_DAY;
-    int used[COMMENTS_PER_DAY];
+    // 前 EASY_DAYS 天只出難度 EASY_MAX_DIFFICULTY 以下的題目，之後全部都可以出
+    int maxDifficulty = MAX_DIFFICULTY;
+    if (day <= EASY_DAYS) {
+        maxDifficulty = EASY_MAX_DIFFICULTY;
+    }
+
+    bool usedToday[MAX_QUESTIONS];   // 今天已經抽過的題目
+    for (int i = 0; i < questionCount; i++) {
+        usedToday[i] = false;
+    }
+
+    int skipped = 0;   // type 不認得而略過的次數，避免題庫壞掉時無限迴圈
     while (commenterCount < COMMENTS_PER_DAY) {
-        int k = rand() % questionCount;
-        bool repeated = false;
-        for (int i = 0; i < commenterCount; i++) {
-            if (used[i] == k) {
-                repeated = true;
+        // 從最嚴格的條件開始找候選題目，找不到才放寬：
+        // 第 0 層：整場沒出過、難度符合
+        // 第 1 層：今天沒出過、難度符合（難度符合的題目整場都出過了）
+        // 第 2 層：今天沒出過，不管難度（難度符合的題目今天都出過了）
+        // 第 3 層：全部題目（題庫比一天的題數還少）
+        int candidates[MAX_QUESTIONS];
+        int candidateCount = 0;
+        for (int level = 0; level <= 3 && candidateCount == 0; level++) {
+            for (int i = 0; i < questionCount; i++) {
+                bool ok = true;
+                if (level <= 1 && questions[i].getDifficulty() > maxDifficulty) {
+                    ok = false;
+                }
+                if (level == 0 && asked[i]) {
+                    ok = false;
+                }
+                if (level <= 2 && usedToday[i]) {
+                    ok = false;
+                }
+                if (ok) {
+                    candidates[candidateCount] = i;
+                    candidateCount++;
+                }
             }
         }
-        if (noRepeat && repeated) {
-            continue;
-        }
+
+        int k = candidates[rand() % candidateCount];
+        usedToday[k] = true;
+        asked[k] = true;
+
         Commenter* c = createCommenter(questions[k]);
         if (c == nullptr) {
             std::cout << "（第 " << questions[k].getId() << " 題的 type 不認得，略過）\n";
-            if (!noRepeat) {
+            skipped++;
+            if (skipped > questionCount) {
                 return;
             }
             continue;
         }
-        used[commenterCount] = k;
         addCommenter(c);
     }
 }
@@ -348,9 +380,9 @@ void Game::reviewNotebook() const {
         if (q == nullptr) {
             continue;
         }
-        std::cout << "\n・" << q->getCommentText() << '\n'
-                  << "  " << q->getCommentZh() << '\n'
-                  << "  關鍵字：" << q->getKeyword() << '\n'
-                  << "  " << q->getExplain() << '\n';
+        std::cout << "\n關鍵字：" << q->getKeyword() << '\n'
+                  << "留言原文：" << q->getCommentText() << '\n'
+                  << "留言翻譯：" << q->getCommentZh() << '\n'
+                  << "說明：" << q->getExplain() << '\n';
     }
 }

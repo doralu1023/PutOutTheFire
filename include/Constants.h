@@ -23,6 +23,9 @@ const int MAX_COMMENTERS_PER_DAY = 5;  // 一天最多幾個網友
 const int TOTAL_DAYS = 5;
 const int COMMENTS_PER_DAY = 4;
 const int ACTION_POINTS_PER_DAY = 3;
+const int EASY_DAYS = 2;               // 前幾天只出比較簡單的題目
+const int EASY_MAX_DIFFICULTY = 2;     // 那幾天題目難度的上限
+const int MAX_DIFFICULTY = 3;          // 題目難度最高是 3
 
 // 數值規則（試玩版）。說明文字（StatInfo.cpp）也引用這些常數，改這裡說明會跟著變。
 const int START_HEALTH = 100;          // 小編開局精神力

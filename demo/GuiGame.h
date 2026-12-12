@@ -100,6 +100,7 @@ private:
     int commenterCount;
     Question questions[MAX_QUESTIONS];
     int questionCount;
+    bool asked[MAX_QUESTIONS];   // asked[i]：第 i 題這場遊戲出過了沒（跨天不重複），newGame() 清空
     VocabCard* vocab[MAX_VOCAB];
     int vocabCount;
     DataLoader loader;
