@@ -1,4 +1,5 @@
 #include "Game.h"
+#include "GameException.h"
 
 #include <iostream>
 #include <string>
@@ -22,9 +23,15 @@ int main() {
 
     Game game(name);
     if (!game.loadData(dataDir)) {
-        std::cout << "請確認是在專案根目錄執行（data/ 資料夾要在旁邊）。\n";
-        return 1;
+        return 1;   // 錯誤原因 loadData() 已經印出來了
     }
-    game.run();
+    // askNumber() 讀不到輸入時會丟出 InputEnded，一路傳回這裡。
+    // game 宣告在 try 外面，接住後離開 main 時它的解構子才會 delete 網友和道具。
+    try {
+        game.run();
+    }
+    catch (InputEnded& e) {
+        std::cout << "\n" << e.what() << "，離開遊戲。\n";
+    }
     return 0;
 }

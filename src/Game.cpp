@@ -1,4 +1,5 @@
 #include "Game.h"
+#include "GameException.h"
 
 #include <cstdlib>
 #include <ctime>
@@ -39,15 +40,15 @@ bool Game::loadData(const std::string& dataDir) {
     std::string vocabPath = dataDir + "/vocab.json";
     savePath = dataDir + "/save.txt";
 
-    questionCount = loader.loadQuestions(questionPath, questions, MAX_QUESTIONS);
-    if (questionCount < 0) {
-        std::cout << "讀不到題庫：" << questionPath << '\n';
-        questionCount = 0;
-        return false;
+    // Exception Handling：DataLoader 發現題庫或字典有問題就丟出 DataError，
+    // 這裡接住後印出原因（哪個檔、哪一行、哪裡錯），再回傳 false 讓 main 結束。
+    try {
+        questionCount = loader.loadQuestions(questionPath, questions, MAX_QUESTIONS);
+        vocabCount = loader.loadVocab(vocabPath, vocab, MAX_VOCAB);
     }
-    vocabCount = loader.loadVocab(vocabPath, vocab, MAX_VOCAB);
-    if (vocabCount < 0) {
-        std::cout << "讀不到用語字典：" << vocabPath << '\n';
+    catch (DataError& e) {
+        std::cout << "資料檔有問題：" << e.what() << '\n';
+        questionCount = 0;
         vocabCount = 0;
         return false;
     }
@@ -275,8 +276,9 @@ int Game::askNumber(int min, int max) const {
         std::cout << "> ";
         // 一次讀一整行，再自己檢查是不是數字，打錯字也不會讓 cin 壞掉
         if (!getline(std::cin, line)) {
-            std::cout << "\n輸入結束，離開遊戲。\n";
-            exit(1);
+            // 不用 exit()：exit 會跳過 Game 的解構子，new 出來的網友和道具就沒有 delete。
+            // 改成丟出例外，一路傳回 main() 再接住，離開 main 時解構子會照常執行。
+            throw InputEnded();
         }
         bool isNumber = line.size() > 0 && line.size() <= 3;
         int n = 0;

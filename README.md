@@ -63,8 +63,10 @@ demo/      圖形介面（raylib）：GuiGame（共用遊戲邏輯層）、UiCom
 
 - 用固定大小的陣列加計數器，不用 `vector`
 - 子類別物件用 `new` 建立、在解構子 `delete`，不用 `unique_ptr`
-- 讀檔失敗用回傳值（`bool` / `-1`）表示，不用 `try` / `catch`
-- 不用 `template`、`enum`（回應種類用 `Constants.h` 的整數常數）
+- 題庫、字典有問題時丟出自訂例外 `DataError`，在 `Game::loadData()` 用 `try` / `catch` 接住並印出哪個檔、哪一行出錯（見 `include/GameException.h`）
+- 玩家輸入結束時丟出 `InputEnded`，由 `main()` 接住，不用 `exit()`，讓解構子照常釋放記憶體
+- 題數、道具數都有固定上限，用陣列就夠了，不用 `vector`、`template`
+- 不用 `enum`（回應種類用 `Constants.h` 的整數常數）
 - 讀玩家輸入用 `getline` 讀整行再自己檢查，不用 `cin.clear()`／`cin.ignore()`
 
 為了完成我們的想像，用了課堂沒教的三樣技術：virtual 解構子、header guard、前置宣告 `class Game;`。
