@@ -34,8 +34,16 @@ public:
     std::string getCommentZh() const { return commentZh; }
     std::string getHint() const { return hint; }
     std::string getExplain() const { return explain; }
-    std::string getCorrectReact() const { return correctReact; }
-    std::string getWrongAttack() const { return wrongAttack; }
+    std::string getAccountName() const { return accountName; }
+    std::string getAccountHandle() const { return accountHandle; }
+    std::string getCorrectReply() const { return correctReply; }
+    std::string getCorrectReplyZh() const { return correctReplyZh; }
+    std::string getCorrectNetizen() const { return correctNetizen; }
+    std::string getCorrectNetizenZh() const { return correctNetizenZh; }
+    std::string getWrongReply() const { return wrongReply; }
+    std::string getWrongReplyZh() const { return wrongReplyZh; }
+    std::string getWrongNetizen() const { return wrongNetizen; }
+    std::string getWrongNetizenZh() const { return wrongNetizenZh; }
 
     // ---------- setter（給 DataLoader 填資料）----------
     void setId(int v) { id = v; }
@@ -51,8 +59,16 @@ public:
     void setCommentZh(const std::string& v) { commentZh = v; }
     void setHint(const std::string& v) { hint = v; }
     void setExplain(const std::string& v) { explain = v; }
-    void setCorrectReact(const std::string& v) { correctReact = v; }
-    void setWrongAttack(const std::string& v) { wrongAttack = v; }
+    void setAccountName(const std::string& v) { accountName = v; }
+    void setAccountHandle(const std::string& v) { accountHandle = v; }
+    void setCorrectReply(const std::string& v) { correctReply = v; }
+    void setCorrectReplyZh(const std::string& v) { correctReplyZh = v; }
+    void setCorrectNetizen(const std::string& v) { correctNetizen = v; }
+    void setCorrectNetizenZh(const std::string& v) { correctNetizenZh = v; }
+    void setWrongReply(const std::string& v) { wrongReply = v; }
+    void setWrongReplyZh(const std::string& v) { wrongReplyZh = v; }
+    void setWrongNetizen(const std::string& v) { wrongNetizen = v; }
+    void setWrongNetizenZh(const std::string& v) { wrongNetizenZh = v; }
 
 private:
     int id;              // 題目編號，存檔和錯題本用
@@ -71,8 +87,14 @@ private:
 
     std::string hint;         // 提示卡顯示的內容
     std::string explain;      // 答題後與錯題本複習時的解說
-    std::string correctReact; // 答對時小編的回覆與網友反應
-    std::string wrongAttack;  // 答錯時小編的回覆與網友的嘲諷
+    std::string accountName;      // 官方帳號名稱，例如「月見坂事務所小編」
+    std::string accountHandle;    // 帳號 ID，例如 tsukimizaka_staff
+
+    // 答對／答錯時小編的回覆與網友的反應，各有外語原文和中文翻譯
+    std::string correctReply, correctReplyZh;
+    std::string correctNetizen, correctNetizenZh;
+    std::string wrongReply, wrongReplyZh;
+    std::string wrongNetizen, wrongNetizenZh;
 };
 
 #endif

@@ -7,7 +7,7 @@
 Game::Game(const std::string& playerName)
   : player(playerName), commenterCount(0), company(), questionCount(0),
     vocabCount(0), day(1), country("日本"),
-    praise("この中の人、有能すぎる"), currentQuestion(nullptr) {
+    praise("この中の人、有能すぎる"), savePath("data/jp/save.txt"), currentQuestion(nullptr) {
     for (int i = 0; i < MAX_COMMENTERS_PER_DAY; i++) {
         commenters[i] = nullptr;
     }
@@ -34,8 +34,10 @@ bool Game::loadData(const std::string& dataDir) {
         country = "日本";
         praise = "この中の人、有能すぎる";
     }
+    // 每種語言的題庫、字典、存檔都放在自己的資料夾（data/jp、data/de）
     std::string questionPath = dataDir + "/comments.json";
-    std::string vocabPath = dataDir + "/vocab.txt";
+    std::string vocabPath = dataDir + "/vocab.json";
+    savePath = dataDir + "/save.txt";
 
     questionCount = loader.loadQuestions(questionPath, questions, MAX_QUESTIONS);
     if (questionCount < 0) {
@@ -54,8 +56,6 @@ bool Game::loadData(const std::string& dataDir) {
 }
 
 void Game::run() {
-    const std::string savePath = "data/save.txt";
-
     std::cout << "\n🔥 社群小編炎上危機 🔥\n";
     std::cout << "你是" << country << "公司的社群小編，要撐過 " << TOTAL_DAYS << " 天的網友留言。\n";
     std::cout << "形象歸零公司就倒閉，精神力歸零你就會崩潰離職。\n\n";
@@ -225,12 +225,15 @@ StatDelta Game::replyQuestion(const Question& q) {
     int choice = askNumber(1, 4);
     StatDelta d;
     if (q.checkAnswer(choice)) {
-        std::cout << "答對了！\n" << q.getCorrectReact() << '\n';
+        std::cout << "答對了！\n";
+        printExchange(q.getCorrectReply(), q.getCorrectReplyZh(),
+                      q.getCorrectNetizen(), q.getCorrectNetizenZh());
         d = makeDelta(Question::CORRECT);
         player.changeHealth(CORRECT_HEAL);   // 答對比較有成就感，回一點精神力
     } else {
         std::cout << "答錯了，正確答案是 " << q.getAnswer() << ". " << q.getOption(q.getAnswer()) << '\n';
-        std::cout << q.getWrongAttack() << '\n';
+        printExchange(q.getWrongReply(), q.getWrongReplyZh(),
+                      q.getWrongNetizen(), q.getWrongNetizenZh());
         d = makeDelta(Question::WRONG);
         player.getNotebook().add(q.getId());
     }
@@ -289,6 +292,14 @@ int Game::askNumber(int min, int max) const {
         }
         std::cout << "請輸入 " << min << " 到 " << max << " 的數字。\n";
     }
+}
+
+void Game::printExchange(const std::string& reply, const std::string& replyZh,
+                         const std::string& netizen, const std::string& netizenZh) const {
+    std::cout << "小編：" << reply << '\n'
+              << "      （" << replyZh << "）\n"
+              << "網友：" << netizen << '\n'
+              << "      （" << netizenZh << "）\n";
 }
 
 const Question* Game::findQuestion(int id) const {

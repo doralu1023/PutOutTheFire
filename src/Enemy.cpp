@@ -22,7 +22,9 @@ Commenter::Commenter(const Question& q, int flame)
   : Enemy(q.getType(), flame), question(q) {}
 
 void Commenter::attack(Character& target) {
-    std::cout << "\n📢 官方貼文：" << question.getPostText() << '\n';
+    std::cout << "\n📢 " << question.getAccountName()
+              << "（@" << question.getAccountHandle() << "）的貼文：\n"
+              << question.getPostText() << '\n';
     std::cout << "💬 網友留言：" << question.getCommentText() << '\n';
     // 留言讓小編壓力變大，難度越高越累
     target.changeHealth(-STRESS_PER_DIFFICULTY * question.getDifficulty());

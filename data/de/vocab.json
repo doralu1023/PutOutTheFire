@@ -1,0 +1,112 @@
+[
+  {
+    "id": "V101",
+    "keyword": "Ehrenmann",
+    "word": "Ehrenmann",
+    "reading": "",
+    "meaning_zh": "「有榮譽的人」，稱讚對方很講義氣、做得很好",
+    "example": "Du hast mir beim Umzug geholfen – echt ein Ehrenmann!",
+    "example_zh": "你幫我搬家，真是夠義氣！",
+    "qids": "Q101"
+  },
+  {
+    "id": "V102",
+    "keyword": "Läuft bei dir",
+    "word": "Läuft bei dir",
+    "reading": "",
+    "meaning_zh": "「你很順、很厲害」，Läuft bei euch 是對很多人說",
+    "example": "Neuer Job und neue Wohnung? Läuft bei dir!",
+    "example_zh": "新工作又新房子？你也太順了吧！",
+    "qids": "Q102"
+  },
+  {
+    "id": "V103",
+    "keyword": "feiern",
+    "word": "feiern",
+    "reading": "",
+    "meaning_zh": "原意「慶祝」，口語是「超喜歡某樣東西」",
+    "example": "Ich feier diesen Song so hart.",
+    "example_zh": "我超愛這首歌。",
+    "qids": "Q102"
+  },
+  {
+    "id": "V104",
+    "keyword": "Ganz großes Kino",
+    "word": "Ganz großes Kino",
+    "reading": "",
+    "meaning_zh": "「超大場電影」，常被反過來諷刺「真是一齣鬧劇」",
+    "example": "Der Zug ist schon wieder zu spät. Ganz großes Kino.",
+    "example_zh": "火車又誤點了，真是一齣好戲。",
+    "qids": "Q103"
+  },
+  {
+    "id": "V105",
+    "keyword": "… nicht.",
+    "word": "… nicht.",
+    "reading": "",
+    "meaning_zh": "放在句尾，把前面的好話翻成反諷，意思是「才怪」",
+    "example": "Ich liebe Montage … nicht.",
+    "example_zh": "我超愛星期一……才怪。",
+    "qids": "Q104"
+  },
+  {
+    "id": "V106",
+    "keyword": "goofy",
+    "word": "goofy",
+    "reading": "",
+    "meaning_zh": "呆呆、傻氣得很好笑（2023 年德國年度青少年用語）",
+    "example": "Mein Hund ist so goofy, er jagt seinen eigenen Schwanz.",
+    "example_zh": "我的狗好呆，一直追自己的尾巴。",
+    "qids": "Q105"
+  },
+  {
+    "id": "V107",
+    "keyword": "ich kann nicht mehr",
+    "word": "ich kann nicht mehr",
+    "reading": "",
+    "meaning_zh": "「我不行了」，網路上常指笑到不行",
+    "example": "Das Video ist so lustig, ich kann nicht mehr!",
+    "example_zh": "這影片太好笑了，我不行了！",
+    "qids": "Q105"
+  },
+  {
+    "id": "V108",
+    "keyword": "Aura",
+    "word": "Aura",
+    "reading": "",
+    "meaning_zh": "很有氣場、很酷（2024 年德國年度青少年用語）",
+    "example": "Sie kommt rein und hat sofort Aura.",
+    "example_zh": "她一走進來就氣場全開。",
+    "qids": "Q106"
+  },
+  {
+    "id": "V109",
+    "keyword": "Sheesh",
+    "word": "Sheesh",
+    "reading": "",
+    "meaning_zh": "驚嘆聲，類似「哇噻」",
+    "example": "Sheesh, das Auto ist krass!",
+    "example_zh": "哇噻，這台車太猛了！",
+    "qids": "Q106"
+  },
+  {
+    "id": "V110",
+    "keyword": "Shitstorm",
+    "word": "Shitstorm",
+    "reading": "",
+    "meaning_zh": "網路上大量的憤怒批評，就是「炎上」",
+    "example": "Nach dem Post gab es einen riesigen Shitstorm.",
+    "example_zh": "那篇貼文發出後引發了大炎上。",
+    "qids": "Q107"
+  },
+  {
+    "id": "V111",
+    "keyword": "Stellungnahme",
+    "word": "Stellungnahme",
+    "reading": "",
+    "meaning_zh": "官方的正式聲明、表態",
+    "example": "Die Firma hat eine Stellungnahme veröffentlicht.",
+    "example_zh": "公司發布了正式聲明。",
+    "qids": "Q108"
+  }
+]
