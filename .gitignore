@@ -3,9 +3,11 @@ build/
 *.o
 *.exe
 putoutthefire
+demo/ui_phone
 
 # 個人存檔
 data/*/save.txt
+data/*/save_shot.txt
 
 # 系統與編輯器
 .DS_Store

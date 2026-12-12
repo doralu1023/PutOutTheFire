@@ -21,6 +21,30 @@ g++ -std=c++11 -Wall -Iinclude main.cpp src/*.cpp -o putoutthefire
 
 Windows 終端機要先執行 `chcp 65001` 切成 UTF-8，日文才不會變亂碼。
 
+## 圖形介面（手機 App 風，選用）
+
+圖形介面用 C++ 圖形函式庫 raylib，超出講義範圍，所以獨立放在 `demo/` 資料夾。它直接沿用 `include/`、`src/` 的遊戲類別和 `data/` 的題庫，只多了畫面和輸入；不裝 raylib 也不影響終端機版的 `make`。
+
+1. 安裝 raylib（只要做一次）：
+   - macOS：`brew install raylib`
+   - Windows：裝 raylib 官方安裝包（w64devkit），預設路徑是 `C:/raylib/raylib/src`。**目前還沒在 Windows 上測過。**
+2. 在專案根目錄編譯並執行：
+
+```bash
+make -C demo
+./demo/ui_phone
+```
+
+   想直接從德文開始：`./demo/ui_phone de`。
+
+操作方式：
+- 滑鼠點按鈕，或用鍵盤：1–4 回應，5 查字典，6 提示，Enter 下一步
+- 標題畫面按 L 切換日本語／Deutsch，按 C 讀取存檔
+- 內容太長時，用滑鼠滾輪捲動
+- Esc 不會關掉遊戲，要離開請按視窗的關閉鈕
+
+啟動時出現 `WARNING: FONT: ... [726/728]` 是正常的，字型少了兩個罕用符號，不影響顯示。
+
 ## 檔案結構
 
 ```
@@ -30,6 +54,7 @@ main.cpp   只放 main()
 data/jp/   日文題庫：comments.json（留言題目）、vocab.json（用語字典）、save.txt（存檔，自動產生）
 data/de/   德文題庫，檔案結構和欄位跟 data/jp/ 一樣（外語欄位結尾 _ja 換成 _de）
 docs/      architecture.html（分層架構圖）
+demo/      圖形介面（raylib）：GuiGame（共用遊戲邏輯層）、UiCommon、phone_main.cpp、screenshots/
 ```
 
 程式裡的 `TODO（名字）` 標出每個人負責的部分。
