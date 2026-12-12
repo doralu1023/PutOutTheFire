@@ -12,6 +12,7 @@ GuiGame::GuiGame()
     lastAction(0), lastChoice(0), lastCorrect(false), lastStress(0), historyCount(0) {
     for (int i = 0; i < MAX_COMMENTERS_PER_DAY; i++) commenters[i] = nullptr;
     for (int i = 0; i < MAX_VOCAB; i++) vocab[i] = nullptr;
+    for (int i = 0; i < MAX_QUESTIONS; i++) asked[i] = false;
     srand(time(nullptr));
 }
 
@@ -71,6 +72,7 @@ void GuiGame::newGame() {
     company = Company(START_REPUTATION, START_FOLLOWERS, START_MORALE);
     player.changeHealth(START_HEALTH - player.getHealth());
     player.getNotebook() = Notebook();
+    for (int i = 0; i < MAX_QUESTIONS; i++) asked[i] = false;   // 新的一場，出題紀錄歸零
     day = 1;
     hintCards = START_HINT_CARDS;
     historyCount = 0;
@@ -104,21 +106,46 @@ void GuiGame::startDay() {
     player.resetActionPoints(ACTION_POINTS_PER_DAY);
     dayTotal = StatDelta();
     current = 0;
-    // 從題庫隨機抽，題目夠多時同一天不重複
-    int used[COMMENTS_PER_DAY];
-    bool noRepeat = questionCount >= COMMENTS_PER_DAY;
-    int guard = 0;
-    while (commenterCount < COMMENTS_PER_DAY && guard < 1000) {
-        guard++;
-        int k = rand() % questionCount;
-        bool repeated = false;
-        for (int i = 0; i < commenterCount; i++) {
-            if (used[i] == k) repeated = true;
+    // 出題規則和終端機版 Game::spawnCommenters() 一樣：
+    // 前 EASY_DAYS 天只出難度 EASY_MAX_DIFFICULTY 以下的題目，整場盡量不重複
+    int maxDifficulty = MAX_DIFFICULTY;
+    if (day <= EASY_DAYS) maxDifficulty = EASY_MAX_DIFFICULTY;
+
+    bool usedToday[MAX_QUESTIONS];   // 今天已經抽過的題目
+    for (int i = 0; i < questionCount; i++) usedToday[i] = false;
+
+    int skipped = 0;   // type 不認得而略過的次數，避免題庫壞掉時無限迴圈
+    while (questionCount > 0 && commenterCount < COMMENTS_PER_DAY) {
+        // 從最嚴格的條件開始找候選題目，找不到才放寬：
+        // 第 0 層：整場沒出過、難度符合
+        // 第 1 層：今天沒出過、難度符合（難度符合的題目整場都出過了）
+        // 第 2 層：今天沒出過，不管難度（難度符合的題目今天都出過了）
+        // 第 3 層：全部題目（題庫比一天的題數還少）
+        int candidates[MAX_QUESTIONS];
+        int candidateCount = 0;
+        for (int level = 0; level <= 3 && candidateCount == 0; level++) {
+            for (int i = 0; i < questionCount; i++) {
+                bool ok = true;
+                if (level <= 1 && questions[i].getDifficulty() > maxDifficulty) ok = false;
+                if (level == 0 && asked[i]) ok = false;
+                if (level <= 2 && usedToday[i]) ok = false;
+                if (ok) {
+                    candidates[candidateCount] = i;
+                    candidateCount++;
+                }
+            }
         }
-        if (noRepeat && repeated) continue;
+
+        int k = candidates[rand() % candidateCount];
+        usedToday[k] = true;
+        asked[k] = true;
+
         Commenter* c = createCommenter(questions[k]);   // 依 type 用 new 建立子類別
-        if (c == nullptr) continue;
-        used[commenterCount] = k;
+        if (c == nullptr) {
+            skipped++;
+            if (skipped > questionCount) break;
+            continue;
+        }
         commenters[commenterCount] = c;
         commenterCount++;
     }

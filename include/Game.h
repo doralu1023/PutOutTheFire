@@ -28,6 +28,7 @@ private:
 
     Question questions[MAX_QUESTIONS];               // 題庫
     int questionCount;
+    bool asked[MAX_QUESTIONS];                       // asked[i]：第 i 題這場遊戲出過了沒（跨天不重複）
 
     VocabCard* vocab[MAX_VOCAB];                     // 用語字典
     int vocabCount;
@@ -65,7 +66,7 @@ public:
 
 private:
     void playDay();
-    void spawnCommenters();                 // 從題庫隨機抽 COMMENTS_PER_DAY 題，呼叫 createCommenter()
+    void spawnCommenters();                 // 從題庫隨機抽 COMMENTS_PER_DAY 題（盡量不重複、前幾天較簡單），呼叫 createCommenter()
     void clearCommenters();                 // delete 當天所有網友
     StatDelta handleComment(Commenter& c);  // 一則留言的完整互動，回傳這則造成的變化
     int askNumber(int min, int max) const;  // 讀 min–max 的整數，不合法就重問
