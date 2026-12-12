@@ -1,5 +1,6 @@
 #include "DataLoader.h"
 #include "Company.h"
+#include "GameException.h"
 #include "Item.h"
 #include "Notebook.h"
 #include "Question.h"
@@ -116,22 +117,54 @@ void DataLoader::setField(Question& q, const std::string& key, const std::string
     // source_url、note）目前遊戲用不到，直接略過
 }
 
+std::string DataLoader::lineInfo(const std::string& path, int lineNo) const {
+    return path + " 第 " + std::to_string(lineNo) + " 行";
+}
+
+void DataLoader::checkQuestion(const Question& q, const std::string& where) const {
+    if (q.getId() <= 0) {
+        throw DataError(where + "：這題沒有 id");
+    }
+    std::string type = q.getType();
+    if (type != "fan" && type != "troll" && type != "memer" && type != "flamer") {
+        throw DataError(where + "：type \"" + type + "\" 不是 Fan / Troll / Memer / Flamer");
+    }
+    if (q.getAnswer() < 1 || q.getAnswer() > 4) {
+        throw DataError(where + "：answer 要是 1–4，現在是 " + std::to_string(q.getAnswer()));
+    }
+}
+
 int DataLoader::loadQuestions(const std::string& path, Question questions[], int maxCount) {
     std::ifstream fin(path);
     if (!fin) {
-        return -1;
+        throw DataError("讀不到題庫 " + path + "，請確認是在專案根目錄執行");
     }
     // 簡單的 json 解析，假設：每個 "key": value 各佔一行
     int count = 0;
+    int lineNo = 0;
+    int startLine = 0;          // 這一題從第幾行開始，錯誤訊息用
     bool inObject = false;
     std::string line, key, value;
-    while (count < maxCount && std::getline(fin, line)) {
+    while (std::getline(fin, line)) {
+        lineNo++;
         line = trim(line);
         if (line == "{") {                       // 一題開始
+            if (count >= maxCount) {
+                throw DataError(path + "：題目超過上限 " + std::to_string(maxCount)
+                                + " 題，請調大 Constants.h 的 MAX_QUESTIONS");
+            }
             questions[count] = Question();
             inObject = true;
+            startLine = lineNo;
         } else if (line == "}" || line == "},") { // 一題結束
             if (inObject) {
+                checkQuestion(questions[count], lineInfo(path, startLine));
+                for (int i = 0; i < count; i++) {   // 錯題本和存檔用 id 找題目，不能重複
+                    if (questions[i].getId() == questions[count].getId()) {
+                        throw DataError(lineInfo(path, startLine) + "：id "
+                                        + std::to_string(questions[count].getId()) + " 重複");
+                    }
+                }
                 count++;
             }
             inObject = false;
@@ -139,22 +172,34 @@ int DataLoader::loadQuestions(const std::string& path, Question questions[], int
             setField(questions[count], key, value);
         }
     }
+    if (count == 0) {
+        throw DataError(path + "：一題都沒有讀到");
+    }
     return count;
 }
 
 int DataLoader::loadVocab(const std::string& path, VocabCard* cards[], int maxCount) {
     std::ifstream fin(path);
     if (!fin) {
-        return -1;
+        throw DataError("讀不到用語字典 " + path + "，請確認是在專案根目錄執行");
     }
     // 格式和 comments.json 一樣，一筆 { ... } 是一個用語
     int count = 0;
     bool inObject = false;
     std::string line, key, value;
     std::string term, reading, meaning, example, exampleZh;
-    while (count < maxCount && std::getline(fin, line)) {
+    while (std::getline(fin, line)) {
         line = trim(line);
         if (line == "{") {
+            if (count >= maxCount) {
+                // 丟出例外前先把已經 new 的卡片 delete 掉，不然呼叫者不知道有幾張，會 memory leak
+                for (int i = 0; i < count; i++) {
+                    delete cards[i];
+                    cards[i] = nullptr;
+                }
+                throw DataError(path + "：用語超過上限 " + std::to_string(maxCount)
+                                + " 筆，請調大 Constants.h 的 MAX_VOCAB");
+            }
             term = reading = meaning = example = exampleZh = "";
             inObject = true;
         } else if (line == "}" || line == "},") {

@@ -1,4 +1,5 @@
 #include "GuiGame.h"
+#include "GameException.h"
 
 #include <cstdlib>
 #include <ctime>
@@ -35,12 +36,18 @@ bool GuiGame::loadData(const std::string& dir) {
     screen = SCREEN_TITLE;
     std::string tries[2] = { dir, "../" + dir };
     for (int t = 0; t < 2; t++) {
-        int q = loader.loadQuestions(tries[t] + "/comments.json", questions, MAX_QUESTIONS);
-        if (q <= 0) continue;
-        int v = loader.loadVocab(tries[t] + "/vocab.json", vocab, MAX_VOCAB);
-        if (v < 0) v = 0;
-        questionCount = q;
-        vocabCount = v;
+        std::ifstream probe(tries[t] + "/comments.json");
+        if (!probe) continue;               // 這個位置沒有題庫，換下一個位置找
+        try {
+            questionCount = loader.loadQuestions(tries[t] + "/comments.json", questions, MAX_QUESTIONS);
+            vocabCount = loader.loadVocab(tries[t] + "/vocab.json", vocab, MAX_VOCAB);
+        }
+        catch (DataError& e) {
+            questionCount = 0;
+            vocabCount = 0;
+            loadError = e.what();           // 標題畫面會顯示錯誤原因
+            return false;
+        }
         dataDir = tries[t];
         return true;
     }
