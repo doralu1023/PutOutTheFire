@@ -5,13 +5,23 @@
 
 // ---------- VocabCard ----------
 
-VocabCard::VocabCard(const std::string& term, const std::string& meaning)
-  : Item("用語卡：" + term), term(term), meaning(meaning) {}
+VocabCard::VocabCard(const std::string& term, const std::string& reading,
+                     const std::string& meaning, const std::string& example,
+                     const std::string& exampleZh)
+  : Item("用語卡：" + term), term(term), reading(reading), meaning(meaning),
+    example(example), exampleZh(exampleZh) {}
 
 void VocabCard::use(Game& game) {
     (void)game;   // 用語卡用不到 game，這行避免編譯器警告
-    // TODO（莉莉）：決定顯示格式
-    std::cout << "【" << term << "】" << meaning << '\n';
+    std::cout << "【" << term << "】";
+    if (reading != "") {
+        std::cout << "（" << reading << "）";
+    }
+    std::cout << meaning << '\n';
+    if (example != "") {
+        std::cout << "  例：" << example << '\n'
+                  << "      " << exampleZh << '\n';
+    }
 }
 
 // ---------- HintCard ----------

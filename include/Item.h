@@ -22,19 +22,27 @@ public:
     virtual void use(Game& game) = 0;
 };
 
-// 用語卡：查字典時翻開，顯示用語意思。vocab.txt 一行格式：用語|意思
+// 用語卡：查字典時翻開，顯示用語意思。資料來自 vocab.json，一筆一張卡。
 class VocabCard : public Item {
 private:
-    std::string term;
-    std::string meaning;
+    std::string term;       // 用語，對應題目的 keyword
+    std::string reading;    // 讀音（日文平假名；德文留空）
+    std::string meaning;    // 中文意思
+    std::string example;    // 外語例句
+    std::string exampleZh;  // 例句翻譯
 
 public:
-    VocabCard(const std::string& term, const std::string& meaning);
+    VocabCard(const std::string& term, const std::string& reading,
+              const std::string& meaning, const std::string& example,
+              const std::string& exampleZh);
 
     std::string getTerm() const { return term; }
+    std::string getReading() const { return reading; }
     std::string getMeaning() const { return meaning; }
+    std::string getExample() const { return example; }
+    std::string getExampleZh() const { return exampleZh; }
 
-    // 印出用語與意思
+    // 印出用語、讀音、意思和例句
     void use(Game& game);
 };
 

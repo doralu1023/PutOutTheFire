@@ -27,7 +27,8 @@ Windows 終端機要先執行 `chcp 65001` 切成 UTF-8，日文才不會變亂�
 include/   各類別的 header
 src/       各類別的實作
 main.cpp   只放 main()
-data/      comments.json（留言題庫）、vocab.txt（用語字典）；data/de/ 是德文題庫
+data/jp/   日文題庫：comments.json（留言題目）、vocab.json（用語字典）、save.txt（存檔，自動產生）
+data/de/   德文題庫，檔案結構和欄位跟 data/jp/ 一樣（外語欄位結尾 _ja 換成 _de）
 docs/      architecture.html（分層架構圖）
 ```
 

@@ -57,7 +57,7 @@
 | Inheritance | 四種網友繼承 `Commenter`；道具、提示策略的子類別 | 四種網友共用題目資料與留言攻擊，只有判定邏輯不同 |
 | Polymorphism | `Commenter*` 陣列呼叫 `evaluate()`；`Item*` 陣列呼叫 `use()` | `Game` 不用判斷網友類型；新增網友不用改 `Game` |
 | Operator Overloading | `StatDelta` 的 `+`、`+=`、`==`、`<<`；`Company += StatDelta` | 一次回應同時改三個數值，一行就能套用與累加 |
-| File I/O | `ifstream` 讀 `comments.json`、`vocab.txt`；`ofstream` 存檔 | 題庫與程式分離；可切換日文／德文題庫；可存讀檔 |
+| File I/O | `ifstream` 讀 `comments.json`、`vocab.json`；`ofstream` 存檔 | 題庫與程式分離；可切換日文／德文題庫；可存讀檔 |
 
 ## 4. Pseudocode
 

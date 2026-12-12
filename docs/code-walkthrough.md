@@ -29,7 +29,7 @@
 | `Enemy.h/.cpp` | `Enemy` → `Commenter`（抽象）→ `Fan` / `Troll` / `Memer` / `Flamer`；`createCommenter()` | 朵拉 |
 | `Company.h/.cpp` | `StatDelta`（一次變化）與 `Company`（公司狀態），運算子多載都在這 | 朵拉 |
 | `Question.h/.cpp` | 一題留言題的所有資料、`checkAnswer()` | 莉莉 |
-| `DataLoader.h/.cpp` | 讀 `comments.json`、`vocab.txt`，存讀檔 | 莉莉 |
+| `DataLoader.h/.cpp` | 讀 `comments.json`、`vocab.json`，存讀檔 | 莉莉 |
 | `Item.h/.cpp` | `Item`（抽象）→ `VocabCard`（用語卡）、`HintCard`（提示卡） | 莉莉 |
 | `Notebook.h/.cpp` | 錯題本，只存答錯題目的 id | 莉莉 |
 | `HintProvider.h/.cpp` | 提示策略（抽象）→ `LocalHint`（用題庫的 hint 欄位） | 莉莉 |
@@ -143,10 +143,13 @@ Game::playDay()
 - **用在哪**（`DataLoader.cpp`）：
   - `loadQuestions()`：`ifstream` 讀 `comments.json`，用 `getline` 一行一行讀。
     - 讀到 `{` 開始一題，讀到 `}` 結束一題。
-    - 其他行用 `find(':')` 切出 key 和 value，去掉空白、引號和逗號，再依 key 呼叫 `Question` 的 setter。
-  - `loadVocab()`：每行是 `用語|意思`，用 `find('|')` 切開，跳過 `#` 註解行和空行，`new VocabCard`。
+    - 其他行交給 `splitKeyValue()`：用 `find('"')`、`find(':')` 切出 key 和 value，去掉空白、引號和逗號，`unescape()` 把 `\n` 換成真的換行。
+    - `setField()` 依 key 呼叫 `Question` 的 setter。外語欄位 `post_ja`／`post_de` 都接受，所以日文和德文共用同一份程式。
+    - id 是 `"Q01"` 這種字串，用 `digitsOf()` 一個字一個字取出數字（`n = n*10 + (c-'0')`），錯題本和存檔仍然存整數。
+    - type 是 `"Fan"`，用 `toLower()` 轉小寫後交給 `createCommenter()`。
+  - `loadVocab()`：`vocab.json` 也是一筆 `{ ... }` 一個用語，讀到 `}` 就 `new VocabCard(用語, 讀音, 意思, 例句, 例句翻譯)`。
   - `saveGame()` / `loadGame()`：`ofstream` 寫三行（天數；形象 粉絲 士氣；錯題數和錯題 id），`ifstream >>` 讀回來。
-- **為什麼必要**：題庫和程式分開，加題目或改用語不用重新編譯，也可以換一套德文題庫（`data/de/`）。
+- **為什麼必要**：題庫和程式分開，加題目或改用語不用重新編譯，每種語言一個資料夾（`data/jp/`、`data/de/`），題庫、字典、存檔放在一起，切換語言只是換資料夾。
 - **讀檔失敗處理**：沒有用例外（講義沒教 try/catch），用回傳值表示：`loadQuestions()` 回傳 -1，`loadGame()` 回傳 false。`main()` 看到失敗就提示路徑並結束；讀檔失敗就改開新遊戲。
 - **json 解析的限制**（被問到要誠實說）：這是自己寫的簡化版，假設每個 key 各佔一行、字串裡沒有 `\"` 跳脫字元。題庫照這個格式寫就沒問題。
 

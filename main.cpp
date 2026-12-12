@@ -11,11 +11,11 @@ int main() {
         name = "小編";
     }
 
-    // 選題庫語言：日文在 data/，德文在 data/de/
+    // 選題庫語言：日文在 data/jp/，德文在 data/de/
     std::cout << "選擇留言語言：1. 日文  2. 德文\n> ";
     std::string lang;
     std::getline(std::cin, lang);
-    std::string dataDir = "data";
+    std::string dataDir = "data/jp";
     if (lang == "2") {
         dataDir = "data/de";
     }

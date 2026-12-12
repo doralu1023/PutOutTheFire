@@ -19,26 +19,101 @@ std::string DataLoader::trim(const std::string& s) const {
     return s.substr(begin, end - begin + 1);
 }
 
+bool DataLoader::splitKeyValue(const std::string& line, std::string& key,
+                               std::string& value) const {
+    // 一行長這樣："key": "value",   或   "key": 123,
+    if (line == "" || line[0] != '"') {
+        return false;
+    }
+    size_t keyEnd = line.find('"', 1);          // key 在第一對引號裡
+    if (keyEnd == std::string::npos) {
+        return false;
+    }
+    size_t colon = line.find(':', keyEnd);
+    if (colon == std::string::npos) {
+        return false;
+    }
+    key = line.substr(1, keyEnd - 1);
+    value = trim(line.substr(colon + 1));
+    // 去掉行尾逗號與前後引號
+    if (value != "" && value[value.size() - 1] == ',') {
+        value = trim(value.substr(0, value.size() - 1));
+    }
+    if (value.size() >= 2 && value[0] == '"' && value[value.size() - 1] == '"') {
+        value = value.substr(1, value.size() - 2);
+    }
+    value = unescape(value);
+    return true;
+}
+
+std::string DataLoader::unescape(const std::string& s) const {
+    std::string result = "";
+    for (int i = 0; i < (int)s.size(); i++) {
+        if (s[i] == '\\' && i + 1 < (int)s.size()) {
+            char next = s[i + 1];
+            if (next == 'n') {
+                result += '\n';
+            } else {
+                result += next;   // 例如 \" 變成 " 、兩個反斜線變成一個
+            }
+            i++;                  // 跳過反斜線後面那個字元
+        } else {
+            result += s[i];
+        }
+    }
+    return result;
+}
+
+int DataLoader::digitsOf(const std::string& s) const {
+    int n = 0;
+    for (int i = 0; i < (int)s.size(); i++) {
+        if (s[i] >= '0' && s[i] <= '9') {
+            n = n * 10 + (s[i] - '0');
+        }
+    }
+    return n;
+}
+
+std::string DataLoader::toLower(const std::string& s) const {
+    std::string result = s;
+    for (int i = 0; i < (int)result.size(); i++) {
+        if (result[i] >= 'A' && result[i] <= 'Z') {
+            result[i] = result[i] - 'A' + 'a';
+        }
+    }
+    return result;
+}
+
 void DataLoader::setField(Question& q, const std::string& key, const std::string& value) const {
-    if (key == "id") q.setId(stoi(value));
-    else if (key == "difficulty") q.setDifficulty(stoi(value));
-    else if (key == "answer") q.setAnswer(stoi(value));
-    else if (key == "type") q.setType(value);
+    // 外語欄位的 key 以 _ja（日文題庫）或 _de（德文題庫）結尾，兩種都接受
+    if (key == "id") q.setId(digitsOf(value));                  // "Q01" → 1
+    else if (key == "type") q.setType(toLower(value));          // "Fan" → "fan"
+    else if (key == "difficulty") q.setDifficulty(digitsOf(value));
+    else if (key == "answer") q.setAnswer(digitsOf(value));
+    else if (key == "account_name") q.setAccountName(value);
+    else if (key == "account_handle") q.setAccountHandle(value);
+    else if (key == "post_ja" || key == "post_de") q.setPostText(value);
+    else if (key == "post_zh") q.setPostZh(value);
+    else if (key == "comment_ja" || key == "comment_de") q.setCommentText(value);
+    else if (key == "comment_zh") q.setCommentZh(value);
     else if (key == "keyword") q.setKeyword(value);
     else if (key == "question") q.setQuestion(value);
     else if (key == "option1") q.setOption(1, value);
     else if (key == "option2") q.setOption(2, value);
     else if (key == "option3") q.setOption(3, value);
     else if (key == "option4") q.setOption(4, value);
-    else if (key == "post_text") q.setPostText(value);
-    else if (key == "post_zh") q.setPostZh(value);
-    else if (key == "comment_text") q.setCommentText(value);
-    else if (key == "comment_zh") q.setCommentZh(value);
     else if (key == "hint") q.setHint(value);
     else if (key == "explain") q.setExplain(value);
-    else if (key == "correctReact") q.setCorrectReact(value);
-    else if (key == "wrongAttack") q.setWrongAttack(value);
-    // 其他 key（post_id、note）目前用不到，直接略過
+    else if (key == "correctReply_ja" || key == "correctReply_de") q.setCorrectReply(value);
+    else if (key == "correctReply_zh") q.setCorrectReplyZh(value);
+    else if (key == "correctNetizen_ja" || key == "correctNetizen_de") q.setCorrectNetizen(value);
+    else if (key == "correctNetizen_zh") q.setCorrectNetizenZh(value);
+    else if (key == "wrongReply_ja" || key == "wrongReply_de") q.setWrongReply(value);
+    else if (key == "wrongReply_zh") q.setWrongReplyZh(value);
+    else if (key == "wrongNetizen_ja" || key == "wrongNetizen_de") q.setWrongNetizen(value);
+    else if (key == "wrongNetizen_zh") q.setWrongNetizenZh(value);
+    // 其他 key（post_id、source、mode、account_followers、account_bio、
+    // source_url、note）目前遊戲用不到，直接略過
 }
 
 int DataLoader::loadQuestions(const std::string& path, Question questions[], int maxCount) {
@@ -46,46 +121,23 @@ int DataLoader::loadQuestions(const std::string& path, Question questions[], int
     if (!fin) {
         return -1;
     }
-    // 簡單的 json 解析，假設：每個 "key": value 各佔一行、字串裡沒有 \" 跳脫字元
+    // 簡單的 json 解析，假設：每個 "key": value 各佔一行
     int count = 0;
     bool inObject = false;
-    std::string line;
+    std::string line, key, value;
     while (count < maxCount && std::getline(fin, line)) {
         line = trim(line);
-        if (line == "{") {
+        if (line == "{") {                       // 一題開始
             questions[count] = Question();
             inObject = true;
-            continue;
-        }
-        if (line == "}" || line == "},") {
+        } else if (line == "}" || line == "},") { // 一題結束
             if (inObject) {
                 count++;
             }
             inObject = false;
-            continue;
+        } else if (inObject && splitKeyValue(line, key, value)) {
+            setField(questions[count], key, value);
         }
-        if (!inObject || line == "" || line[0] != '"') {
-            continue;
-        }
-        // key 在第一對引號裡
-        size_t keyEnd = line.find('"', 1);
-        if (keyEnd == std::string::npos) {
-            continue;
-        }
-        std::string key = line.substr(1, keyEnd - 1);
-        size_t colon = line.find(':', keyEnd);
-        if (colon == std::string::npos) {
-            continue;
-        }
-        std::string value = trim(line.substr(colon + 1));
-        // 去掉行尾逗號與前後引號
-        if (value != "" && value[value.size() - 1] == ',') {
-            value = trim(value.substr(0, value.size() - 1));
-        }
-        if (value.size() >= 2 && value[0] == '"' && value[value.size() - 1] == '"') {
-            value = value.substr(1, value.size() - 2);
-        }
-        setField(questions[count], key, value);
     }
     return count;
 }
@@ -95,23 +147,30 @@ int DataLoader::loadVocab(const std::string& path, VocabCard* cards[], int maxCo
     if (!fin) {
         return -1;
     }
+    // 格式和 comments.json 一樣，一筆 { ... } 是一個用語
     int count = 0;
-    std::string line;
+    bool inObject = false;
+    std::string line, key, value;
+    std::string term, reading, meaning, example, exampleZh;
     while (count < maxCount && std::getline(fin, line)) {
-        // Windows 存的檔案行尾會多一個 \r，先去掉
-        if (line != "" && line[line.size() - 1] == '\r') {
-            line = line.substr(0, line.size() - 1);
+        line = trim(line);
+        if (line == "{") {
+            term = reading = meaning = example = exampleZh = "";
+            inObject = true;
+        } else if (line == "}" || line == "},") {
+            if (inObject && term != "") {
+                cards[count] = new VocabCard(term, reading, meaning, example, exampleZh);
+                count++;
+            }
+            inObject = false;
+        } else if (inObject && splitKeyValue(line, key, value)) {
+            if (key == "keyword") term = value;
+            else if (key == "reading") reading = value;
+            else if (key == "meaning_zh") meaning = value;
+            else if (key == "example") example = value;
+            else if (key == "example_zh") exampleZh = value;
+            // id、word、qids 目前用不到
         }
-        // 跳過空行與 # 開頭的註解
-        if (line == "" || line[0] == '#') {
-            continue;
-        }
-        size_t bar = line.find('|');
-        if (bar == std::string::npos) {
-            continue;
-        }
-        cards[count] = new VocabCard(line.substr(0, bar), line.substr(bar + 1));
-        count++;
     }
     return count;
 }

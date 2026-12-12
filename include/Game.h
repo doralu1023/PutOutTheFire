@@ -37,13 +37,14 @@ private:
     int day;
     std::string country;        // 公司在哪個國家，依題庫語言決定（"日本" / "德國"）
     std::string praise;         // 神小編結局時網友的稱讚，用題庫的語言
+    std::string savePath;       // 存檔位置，跟題庫放同一個資料夾
     const Question* currentQuestion;                 // 正在處理的題目，給道具使用
 
 public:
     Game(const std::string& playerName);
     ~Game();   // delete 所有網友與用語卡
 
-    // 讀取 dataDir/comments.json 與 dataDir/vocab.txt；失敗時印出路徑並回傳 false
+    // 讀取 dataDir/comments.json 與 dataDir/vocab.json；失敗時印出路徑並回傳 false
     bool loadData(const std::string& dataDir);
 
     // 主選單 → 新遊戲／讀檔 → 每日流程 → 結局
@@ -69,6 +70,9 @@ private:
     StatDelta handleComment(Commenter& c);  // 一則留言的完整互動，回傳這則造成的變化
     int askNumber(int min, int max) const;  // 讀 min–max 的整數，不合法就重問
     StatDelta replyQuestion(const Question& q);   // 回覆：答題
+    // 印出小編的回覆和網友的反應（外語原文加中文翻譯）
+    void printExchange(const std::string& reply, const std::string& replyZh,
+                       const std::string& netizen, const std::string& netizenZh) const;
     void lookUpVocab(const Question& q);    // 查字典（花 1 點）
     void chooseItem();                      // 用道具
     const Question* findQuestion(int id) const;
