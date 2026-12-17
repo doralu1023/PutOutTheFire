@@ -30,7 +30,7 @@ private:
     int questionCount;
     bool asked[MAX_QUESTIONS];                       // asked[i]：第 i 題這場遊戲出過了沒（跨天不重複）
 
-    VocabCard* vocab[MAX_VOCAB];                     // 用語字典
+    VocabCard vocab[MAX_VOCAB];                      // 用語字典
     int vocabCount;
 
     LocalHint hintProvider;
@@ -60,7 +60,7 @@ public:
     // 給 Item::use() 使用
     const Question* getCurrentQuestion() const { return currentQuestion; }
     const HintProvider& getHintProvider() const { return hintProvider; }
-    VocabCard* findVocab(const std::string& term) const;   // 找不到回傳 nullptr
+    VocabCard* findVocab(const std::string& term);   // 找不到回傳 nullptr
     SocialEditor& getPlayer() { return player; }
     Company& getCompany() { return company; }
 
@@ -70,7 +70,7 @@ private:
     void clearCommenters();                 // delete 當天所有網友
     StatDelta handleComment(Commenter& c);  // 一則留言的完整互動，回傳這則造成的變化
     int askNumber(int min, int max) const;  // 讀 min–max 的整數，不合法就重問
-    StatDelta replyQuestion(const Question& q);   // 回覆：答題
+    StatDelta replyQuestion(const Commenter& c);   // 回覆：答題
     // 印出小編的回覆和網友的反應（外語原文加中文翻譯）
     void printExchange(const std::string& reply, const std::string& replyZh,
                        const std::string& netizen, const std::string& netizenZh) const;

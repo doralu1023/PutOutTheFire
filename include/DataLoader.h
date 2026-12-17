@@ -19,10 +19,10 @@ public:
     //                    題目超過 maxCount 題、一題都沒有。
     int loadQuestions(const std::string& path, Question questions[], int maxCount);
 
-    // 讀 vocab.json，每一筆 { ... } 用 new 建立一張 VocabCard 放進 cards[0..]。
-    // 回傳讀到幾筆。建立的物件由呼叫者負責 delete。
-    // 會丟出 DataError：開不了檔、用語超過 maxCount 筆。丟出前會先 delete 已經建立的卡片。
-    int loadVocab(const std::string& path, VocabCard* cards[], int maxCount);
+    // 讀 vocab.json，每一筆 { ... } 填成一張 VocabCard 放進 cards[0..]。
+    // 回傳讀到幾筆。
+    // 會丟出 DataError：開不了檔、用語超過 maxCount 筆。
+    int loadVocab(const std::string& path, VocabCard cards[], int maxCount);
 
     // 存檔：天數、公司三個數值、錯題本。開檔失敗回傳 false。
     bool saveGame(const std::string& path, int day,

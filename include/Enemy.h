@@ -27,11 +27,17 @@ public:
 
     const Question& getQuestion() const { return question; }
 
+    // 這則留言會扣多少精神力：炎上值越高、題目越難，扣越多（終端機版和 GUI 版共用）
+    int getStress() const;
+
+    // 答錯時的形象分（負數）：對越火大的人講錯話，扣越多（終端機版和 GUI 版共用）
+    int getWrongScore() const;
+
     // 發出留言，對小編造成壓力（降低精神力）
     void attack(Character& target);
 
     // 判定按讚／忽略／道歉，回傳公司數值的變化。
-    // 「回覆」要答題，分數用 Question::CORRECT / WRONG，不在這裡算。
+    // 「回覆」要答題，分數用 Question::CORRECT 和 getWrongScore()，不在這裡算。
     virtual StatDelta evaluate(int action) const = 0;
 };
 

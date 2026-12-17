@@ -1,10 +1,15 @@
 #include "Question.h"
+#include "Constants.h"
 
 Question::Question()
   : id(0), difficulty(0), answer(0) {}
 
 bool Question::checkAnswer(int choice) const {
     return choice == answer;
+}
+
+int Question::getHeal() const {
+    return HEAL_BASE + HEAL_PER_DIFFICULTY * difficulty;
 }
 
 std::string Question::getOption(int i) const {

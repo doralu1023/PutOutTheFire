@@ -11,25 +11,17 @@ GuiGame::GuiGame()
     screen(SCREEN_TITLE), day(1), current(0), hintCards(0),
     lastAction(0), lastChoice(0), lastCorrect(false), lastStress(0), historyCount(0) {
     for (int i = 0; i < MAX_COMMENTERS_PER_DAY; i++) commenters[i] = nullptr;
-    for (int i = 0; i < MAX_VOCAB; i++) vocab[i] = nullptr;
     for (int i = 0; i < MAX_QUESTIONS; i++) asked[i] = false;
     srand(time(nullptr));
 }
 
 GuiGame::~GuiGame() {
     clearCommenters();
-    for (int i = 0; i < vocabCount; i++) {
-        delete vocab[i];
-    }
 }
 
 bool GuiGame::loadData(const std::string& dir) {
     // 可以重複呼叫（切換語言）：先清掉上一個題庫
     clearCommenters();
-    for (int i = 0; i < vocabCount; i++) {
-        delete vocab[i];
-        vocab[i] = nullptr;
-    }
     vocabCount = 0;
     questionCount = 0;
     loadError = "";
@@ -155,10 +147,10 @@ void GuiGame::startDay() {
 void GuiGame::showComment() {
     lookupText = "";
     hintText = "";
-    const Question* q = getQuestion();
+    const Commenter* c = getCommenter();
     lastStress = 0;
-    if (q != nullptr) {
-        lastStress = STRESS_PER_DIFFICULTY * q->getDifficulty();
+    if (c != nullptr) {
+        lastStress = c->getStress();
         player.changeHealth(-lastStress);
     }
     screen = SCREEN_COMMENT;
@@ -200,11 +192,11 @@ void GuiGame::answer(int choice) {
     StatDelta d;
     if (lastCorrect) {
         d = makeDelta(Question::CORRECT);
-        int heal = CORRECT_HEAL;
+        int heal = q->getHeal();
         if (player.getHealth() + heal > START_HEALTH) heal = START_HEALTH - player.getHealth();
         player.changeHealth(heal);
     } else {
-        d = makeDelta(Question::WRONG);
+        d = makeDelta(getCommenter()->getWrongScore());
         player.getNotebook().add(q->getId());
     }
     finishComment(d);
@@ -232,10 +224,10 @@ bool GuiGame::lookUp() {
         return false;
     }
     for (int i = 0; i < vocabCount; i++) {
-        if (vocab[i]->getTerm() == q->getKeyword()) {
-            lookupText = vocab[i]->getTerm();
-            if (vocab[i]->getReading() != "") lookupText += "（" + vocab[i]->getReading() + "）";
-            lookupText += "：" + vocab[i]->getMeaning();
+        if (vocab[i].getTerm() == q->getKeyword()) {
+            lookupText = vocab[i].getTerm();
+            if (vocab[i].getReading() != "") lookupText += "（" + vocab[i].getReading() + "）";
+            lookupText += "：" + vocab[i].getMeaning();
             return true;
         }
     }
@@ -320,8 +312,8 @@ std::string GuiGame::collectText() const {
         for (int k = 1; k <= 4; k++) all += q.getOption(k);
     }
     for (int i = 0; i < vocabCount; i++) {
-        all += vocab[i]->getTerm() + vocab[i]->getReading() + vocab[i]->getMeaning()
-             + vocab[i]->getExample() + vocab[i]->getExampleZh();
+        all += vocab[i].getTerm() + vocab[i].getReading() + vocab[i].getMeaning()
+             + vocab[i].getExample() + vocab[i].getExampleZh();
     }
     all += typeLabel("fan") + typeLabel("troll") + typeLabel("memer") + typeLabel("flamer") + typeLabel("");
     all += "按讚回覆忽略道歉：「」（）字典裡查不到讀存檔日本語Deutsch留言語言切換你的回覆網友的反應";

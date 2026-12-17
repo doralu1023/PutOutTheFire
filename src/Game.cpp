@@ -12,9 +12,6 @@ Game::Game(const std::string& playerName)
     for (int i = 0; i < MAX_COMMENTERS_PER_DAY; i++) {
         commenters[i] = nullptr;
     }
-    for (int i = 0; i < MAX_VOCAB; i++) {
-        vocab[i] = nullptr;
-    }
     for (int i = 0; i < MAX_QUESTIONS; i++) {
         asked[i] = false;
     }
@@ -23,10 +20,6 @@ Game::Game(const std::string& playerName)
 
 Game::~Game() {
     clearCommenters();
-    for (int i = 0; i < vocabCount; i++) {
-        delete vocab[i];
-        vocab[i] = nullptr;
-    }
 }
 
 bool Game::loadData(const std::string& dataDir) {
@@ -110,10 +103,10 @@ bool Game::loadGame(const std::string& path) {
     return loader.loadGame(path, day, company, player.getNotebook());
 }
 
-VocabCard* Game::findVocab(const std::string& term) const {
+VocabCard* Game::findVocab(const std::string& term) {
     for (int i = 0; i < vocabCount; i++) {
-        if (vocab[i]->getTerm() == term) {
-            return vocab[i];
+        if (vocab[i].getTerm() == term) {
+            return &vocab[i];
         }
     }
     return nullptr;
@@ -226,7 +219,7 @@ StatDelta Game::handleComment(Commenter& c) {
 
     StatDelta d;
     if (action == ACTION_REPLY) {
-        d = replyQuestion(q);
+        d = replyQuestion(c);
     } else {
         d = c.evaluate(action);   // 多型：不用判斷是哪種網友
         std::cout << "留言翻譯：" << q.getCommentZh() << '\n';
@@ -250,7 +243,8 @@ StatDelta Game::handleComment(Commenter& c) {
     return d;
 }
 
-StatDelta Game::replyQuestion(const Question& q) {
+StatDelta Game::replyQuestion(const Commenter& c) {
+    const Question& q = c.getQuestion();
     std::cout << "\n❓ " << q.getQuestion() << '\n';
     for (int i = 1; i <= 4; i++) {
         std::cout << i << ". " << q.getOption(i) << '\n';
@@ -263,7 +257,7 @@ StatDelta Game::replyQuestion(const Question& q) {
                       q.getCorrectNetizen(), q.getCorrectNetizenZh());
         d = makeDelta(Question::CORRECT);
         // 答對比較有成就感，回一點精神力，但不超過開局的 START_HEALTH（和 GUI 版一樣）
-        int heal = CORRECT_HEAL;
+        int heal = q.getHeal();
         if (player.getHealth() + heal > START_HEALTH) {
             heal = START_HEALTH - player.getHealth();
         }
@@ -272,7 +266,7 @@ StatDelta Game::replyQuestion(const Question& q) {
         std::cout << "答錯了，正確答案是 " << q.getAnswer() << ". " << q.getOption(q.getAnswer()) << '\n';
         printExchange(q.getWrongReply(), q.getWrongReplyZh(),
                       q.getWrongNetizen(), q.getWrongNetizenZh());
-        d = makeDelta(Question::WRONG);
+        d = makeDelta(c.getWrongScore());
         player.getNotebook().add(q.getId());
     }
     std::cout << "📖 " << q.getExplain() << '\n';

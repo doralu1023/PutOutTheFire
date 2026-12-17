@@ -32,6 +32,7 @@ private:
     std::string exampleZh;  // 例句翻譯
 
 public:
+    VocabCard() : Item("用語卡") {}   // 空白卡，建立 VocabCard 陣列時需要
     VocabCard(const std::string& term, const std::string& reading,
               const std::string& meaning, const std::string& example,
               const std::string& exampleZh);

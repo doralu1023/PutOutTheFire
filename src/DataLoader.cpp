@@ -178,7 +178,7 @@ int DataLoader::loadQuestions(const std::string& path, Question questions[], int
     return count;
 }
 
-int DataLoader::loadVocab(const std::string& path, VocabCard* cards[], int maxCount) {
+int DataLoader::loadVocab(const std::string& path, VocabCard cards[], int maxCount) {
     std::ifstream fin(path);
     if (!fin) {
         throw DataError("讀不到用語字典 " + path + "，請確認是在專案根目錄執行");
@@ -192,11 +192,6 @@ int DataLoader::loadVocab(const std::string& path, VocabCard* cards[], int maxCo
         line = trim(line);
         if (line == "{") {
             if (count >= maxCount) {
-                // 丟出例外前先把已經 new 的卡片 delete 掉，不然呼叫者不知道有幾張，會 memory leak
-                for (int i = 0; i < count; i++) {
-                    delete cards[i];
-                    cards[i] = nullptr;
-                }
                 throw DataError(path + "：用語超過上限 " + std::to_string(maxCount)
                                 + " 筆，請調大 Constants.h 的 MAX_VOCAB");
             }
@@ -204,7 +199,7 @@ int DataLoader::loadVocab(const std::string& path, VocabCard* cards[], int maxCo
             inObject = true;
         } else if (line == "}" || line == "},") {
             if (inObject && term != "") {
-                cards[count] = new VocabCard(term, reading, meaning, example, exampleZh);
+                cards[count] = VocabCard(term, reading, meaning, example, exampleZh);
                 count++;
             }
             inObject = false;

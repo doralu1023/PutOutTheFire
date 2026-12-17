@@ -33,8 +33,10 @@ const int START_REPUTATION = 10;       // 公司開局形象
 const int START_FOLLOWERS = 1000;      // 公司開局粉絲
 const int START_MORALE = 50;           // 公司開局士氣
 const int MAX_MORALE = 100;            // 士氣上限
-const int STRESS_PER_DIFFICULTY = 3;   // 每則留言扣精神力 = 這個數 × 難度
-const int CORRECT_HEAL = 5;            // 答對回復的精神力
+const int FLAME_PER_STRESS = 12;       // 每則留言扣精神力 = 炎上值 ÷ 這個數 + 難度
+const int HEAL_BASE = 1;               // 答對回復的精神力 = HEAL_BASE + HEAL_PER_DIFFICULTY × 難度
+const int HEAL_PER_DIFFICULTY = 2;
+const int FLAME_PER_PENALTY = 40;      // 答錯時，炎上值每滿這個數就多扣 1 點形象
 const int FOLLOWERS_PER_REPUTATION = 50;  // 形象每 ±1，粉絲 ±50
 const int MORALE_PER_REPUTATION = 2;      // 形象每 ±1，士氣 ±2
 const int VOCAB_COST = 1;              // 查一次字典花的時間點數

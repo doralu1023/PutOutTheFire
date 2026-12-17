@@ -9,14 +9,17 @@
 // 網友類型造成的分數差異寫在 Commenter 子類別的 evaluate()。
 class Question {
 public:
-    // 「回覆」答題的分數，四類網友都一樣，所以設成 static 共用
+    // 「回覆」答題的基本分數，四類網友共用，所以設成 static
     static const int CORRECT = 2;   // 答對加的形象分
-    static const int WRONG = -1;    // 答錯扣的形象分
+    static const int WRONG = -1;    // 答錯的基本形象分，再依炎上值加重，見 Commenter::getWrongScore()
 
     Question();   // 數字設 0、字串設空字串
 
     // choice 是玩家輸入的 1–4，回傳 true 表示答對
     bool checkAnswer(int choice) const;
+
+    // 答對時回復多少精神力，題目越難回復越多（終端機版和 GUI 版共用）
+    int getHeal() const;
 
     // 取得第 i 個選項（i 是 1–4，內部轉成陣列的 0–3）；i 超出範圍回傳空字串
     std::string getOption(int i) const;
